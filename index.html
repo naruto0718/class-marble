@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 반 부루마불 · 2022 개정 교육과정</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 학교안심 둥근미소 웹폰트 (실패 시 Jua / Noto Sans KR fallback) */
+        @font-face {
+            font-family: 'HakgyoansimDunggeunmisoTTF-B';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-5@1.0/HakgyoansimDunggeunmisoTTF-B.woff2') format('woff2');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --frame-blue: #124E96;
+            --field-green-light: #2e9b47;
+            --field-green-dark: #1f7a34;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 숨김 요소는 어떤 경우에도 클릭을 가로채지 않도록 강제 처리 */
+        .hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: radial-gradient(circle at 50% 35%, #E8F5E9 0%, #D6E6F5 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            user-select: none;
+            color: #1E293B;
+        }
+
+        .font-title, h1, h2, h3, h4 {
+            font-family: 'HakgyoansimDunggeunmisoTTF-B', 'Jua', 'Noto Sans KR', sans-serif;
+            letter-spacing: 0.01em;
+        }
+
+        /* 9x9 정사각형 보드판 */
+        .board-shell {
+            width: min(96vw, 95vh, 980px);
+            aspect-ratio: 1 / 1;
+            background-color: var(--frame-blue);
+            padding: clamp(6px, 1.1vmin, 12px);
+            border-radius: clamp(12px, 2vmin, 22px);
+            box-shadow:
+                0 20px 45px rgba(18, 78, 150, 0.35),
+                0 6px 14px rgba(0, 0, 0, 0.18),
+                inset 0 2px 4px rgba(255, 255, 255, 0.25);
+            position: relative;
+        }
+
+        .board-grid {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            grid-template-columns: 1.25fr repeat(7, 1fr) 1.25fr;
+            grid-template-rows: 1.25fr repeat(7, 1fr) 1.25fr;
+            gap: clamp(2px, 0.38vmin, 4px);
+            background-color: var(--frame-blue);
+        }
+
+        /* 보드 칸 공통 */
+        .tile {
+            background: #FFFFFF;
+            border-radius: clamp(4px, 0.7vmin, 8px);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+            border: 1px solid rgba(18, 78, 150, 0.22);
+            z-index: 2;
+            padding: 0;
+        }
+
+        .tile:hover {
+            transform: scale(1.04);
+            z-index: 20;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 우주여행 워프 선택 모드 */
+        .space-target-mode .tile {
+            animation: pulseTarget 1.1s ease-in-out infinite;
+            outline: 2px solid #FDE047;
+            outline-offset: -2px;
+        }
+        .space-target-mode .tile:hover {
+            outline: 3px solid #F43F5E;
+            transform: scale(1.08);
+        }
+        @keyframes pulseTarget {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.14); }
+        }
+
+        .tile-bar {
+            width: 100%;
+            height: 24%;
+            min-height: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: clamp(7px, 1.05vmin, 11px);
+            font-weight: 700;
+            line-height: 1;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+            padding: 0 2px;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .tile-body {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(1px, 0.25vmin, 3px);
+            text-align: center;
+            line-height: 1.08;
+            pointer-events: none;
+        }
+
+        .tile-title {
+            font-size: clamp(7px, 1.12vmin, 12px);
+            color: #0F172A;
+            word-break: keep-all;
+            pointer-events: none;
+        }
+
+        .tile-icon {
+            font-size: clamp(12px, 2.05vmin, 22px);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        /* 4개 코너 특별 칸 */
+        .tile-corner {
+            justify-content: center;
+            gap: 2px;
+            padding: clamp(2px, 0.4vmin, 5px);
+            border: 2px solid #F59E0B;
+        }
+        .tile-corner.start-corner {
+            background: linear-gradient(135deg, #DBEAFE 0%, #93C5FD 100%);
+            border-color: #1D4ED8;
+        }
+        .tile-corner.space-corner {
+            background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 100%);
+            border-color: #818CF8;
+            color: #FFFFFF;
+        }
+        .tile-corner.space-corner .tile-title {
+            color: #FEF08A;
+        }
+        .tile-corner.rest-corner {
+            background: linear-gradient(135deg, #CCFBF1 0%, #5EEAD4 100%);
+            border-color: #0F766E;
+        }
+        .tile-corner.mind-corner {
+            background: linear-gradient(135deg, #FCE7F3 0%, #F9A8D4 100%);
+            border-color: #BE185D;
+        }
+
+        /* 비행기 말 컨테이너 */
+        .token-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: center;
+            align-content: flex-end;
+            gap: 1px;
+            padding: clamp(1px, 0.3vmin, 3px);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .pawn {
+            width: clamp(14px, 2.4vmin, 25px);
+            height: clamp(14px, 2.4vmin, 25px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(9px, 1.4vmin, 14px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+            border: 2px solid #FFFFFF;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: pawnPop 0.22s ease;
+        }
+        .pawn.active-pawn {
+            transform: scale(1.22) translateY(-2px);
+            box-shadow: 0 0 0 2px #FDE047, 0 4px 8px rgba(0, 0, 0, 0.45);
+            z-index: 2;
+        }
+        @keyframes pawnPop {
+            0% { transform: scale(0.55) translateY(-8px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        /* 중앙 7x7 초록색 매트 필드 */
+        .center-field {
+            grid-column: 2 / 9;
+            grid-row: 2 / 9;
+            background: radial-gradient(circle at 50% 42%, var(--field-green-light) 0%, #268b3d 60%, var(--field-green-dark) 100%);
+            border-radius: clamp(6px, 1vmin, 12px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: clamp(8px, 1.8vmin, 20px);
+            box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+
+        .center-field::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+                radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+            background-size: 22px 22px;
+            background-position: 0 0, 11px 11px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 부루마불 로고 타이틀 */
+        .logo-title {
+            color: #FFFFFF;
+            font-size: clamp(22px, 4.9vmin, 48px);
+            line-height: 1.05;
+            letter-spacing: 0.02em;
+            text-shadow:
+                -3px -3px 0 #124E96,
+                 3px -3px 0 #124E96,
+                -3px  3px 0 #124E96,
+                 3px  3px 0 #124E96,
+                 0px -3px 0 #124E96,
+                 0px  3px 0 #124E96,
+                -3px  0px 0 #124E96,
+                 3px  0px 0 #124E96,
+                 0px  6px 0 rgba(10, 42, 84, 0.85),
+                 0px 10px 18px rgba(0, 0, 0, 0.35);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 대각선 황금열쇠 카드 더미 */
+        .golden-key-deck {
+            position: absolute;
+            right: clamp(8px, 2vmin, 20px);
+            bottom: clamp(48px, 9.5vmin, 92px);
+            width: clamp(52px, 9.5vmin, 96px);
+            height: clamp(68px, 12.8vmin, 128px);
+            transform: rotate(-16deg);
+            cursor: pointer;
+            z-index: 15;
+            background: transparent;
+            border: none;
+            padding: 0;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .golden-key-deck:hover {
+            transform: rotate(-12deg) scale(1.07) translateY(-4px);
+        }
+        .golden-key-deck:active {
+            transform: rotate(-16deg) scale(0.96);
+        }
+        .key-card-layer {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #FEF08A 0%, #EAB308 55%, #CA8A04 100%);
+            border: 2px solid #FFFFFF;
+            border-radius: clamp(6px, 1vmin, 10px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .key-card-layer.back-1 { transform: translate(-4px, 4px); opacity: 0.92; }
+        .key-card-layer.back-2 { transform: translate(-8px, 8px); opacity: 0.82; }
+
+        /* 3D 주사위 */
+        .dice-scene {
+            width: clamp(38px, 6.6vmin, 58px);
+            height: clamp(38px, 6.6vmin, 58px);
+            perspective: 300px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+        .dice-cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.2, 0.85, 0.3, 1.15);
+            pointer-events: none;
+        }
+        .dice-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #FFFFFF 0%, #F1F5F9 100%);
+            border: 2px solid #CBD5E1;
+            border-radius: 18%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 13%;
+            box-shadow: inset 0 0 8px rgba(15, 23, 42, 0.08);
+        }
+        .dot {
+            width: 72%;
+            height: 72%;
+            border-radius: 50%;
+            background: #1E293B;
+            align-self: center;
+            justify-self: center;
+        }
+        .dot.red { background: #DC2626; }
+
+        .dice-cube .face-1 { transform: rotateY(0deg) translateZ(calc(clamp(38px, 6.6vmin, 58px) / 2)); }
+        .dice-cube .face-2 { transform: rotateY(90deg) translateZ(calc(clamp(38px, 6.6vmin, 58px) / 2)); }
+        .dice-cube .face-3 { transform: rotateY(180deg) translateZ(calc(clamp(38px, 6.6vmin, 58px) / 2)); }
+        .dice-cube .face-4 { transform: rotateY(-90deg) translateZ(calc(clamp(38px, 6.6vmin, 58px) / 2)); }
+        .dice-cube .face-5 { transform: rotateX(90deg) translateZ(calc(clamp(38px, 6.6vmin, 58px) / 2)); }
+        .dice-cube .face-6 { transform: rotateX(-90deg) translateZ(calc(clamp(38px, 6.6vmin, 58px) / 2)); }
+
+        .dice-rolling {
+            animation: diceSpin 0.45s linear infinite;
+        }
+        @keyframes diceSpin {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(360deg) rotateY(540deg) rotateZ(180deg); }
+        }
+
+        /* 학년 선택 버튼 하이라이트 */
+        .grade-btn {
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .grade-btn.is-selected {
+            background-color: #124E96 !important;
+            color: #FFFFFF !important;
+            border-color: #0D3A73 !important;
+            box-shadow: 0 0 0 3px #FDE047, 0 4px 10px rgba(18, 78, 150, 0.35);
+            transform: scale(1.04);
+        }
+
+        .btn-3d {
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+        }
+        .btn-3d:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-pop {
+            animation: modalPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        #toastBox {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        /* 안내 오버레이 카드 */
+        .tutorial-card {
+            background: rgba(255, 255, 255, 0.97);
+            border: 3px solid #FDE047;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+            border-radius: 16px;
+        }
+        .tutorial-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: #124E96;
+            color: #FDE047;
+            font-weight: 900;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- 축하 컨페티 캔버스 -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- 상단 토스트 알림 -->
+    <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 -translate-y-3">
+        <div id="toastMsg" class="px-5 py-2.5 rounded-full bg-slate-900/90 text-white font-title text-base sm:text-lg shadow-xl border border-amber-300/60 whitespace-nowrap">
+            알림
+        </div>
+    </div>
+
+    <!-- 9x9 정사각형 부루마불 보드판 -->
+    <main class="board-shell" id="boardShell">
+        <div class="board-grid" id="boardGrid">
+            <!-- 중앙 7x7 초록색 매트 필드 -->
+            <section class="center-field" id="centerField">
+                <!-- 장식 -->
+                <div class="absolute left-[4%] top-[4%] text-[clamp(14px,2.4vmin,24px)] opacity-70 pointer-events-none z-0">✨</div>
+                <div class="absolute right-[5%] top-[6%] text-[clamp(16px,2.6vmin,26px)] opacity-75 pointer-events-none z-0">☁️</div>
+                <div class="absolute left-[6%] bottom-[16%] text-[clamp(18px,3vmin,32px)] opacity-85 pointer-events-none -rotate-12 z-0">🛰️</div>
+
+                <!-- 1. 상단 중앙: 지구 장식 + 로고 + 클릭 가능한 학년 배지 -->
+                <div class="relative z-20 flex flex-col items-center mt-0.5 sm:mt-1">
+                    <div class="relative flex items-center justify-center mb-[-10px] sm:mb-[-14px] pointer-events-none">
+                        <div class="w-[clamp(44px,8.8vmin,82px)] h-[clamp(44px,8.8vmin,82px)] rounded-full bg-gradient-to-b from-sky-300 via-sky-500 to-blue-800 border-[3px] border-white shadow-lg flex items-center justify-center overflow-hidden">
+                            <span class="text-[clamp(26px,5.2vmin,50px)] leading-none">🌏</span>
+                        </div>
+                    </div>
+                    <h1 class="logo-title text-center pointer-events-none">우리 반 부루마불</h1>
+                    <button type="button" id="btnGradeBadge" class="btn-3d mt-1 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#124E96]/90 hover:bg-[#124E96] text-amber-200 border border-amber-300/70 font-title text-[clamp(9px,1.45vmin,14px)] shadow-md" title="클릭해서 학년·교과·팀 설정 열기">
+                        <span id="boardGradeBadge" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 leading-none">2학년 · 2022 개정</span>
+                        <span id="boardSubjectText">국어 · 수학 · 통합 · 나누기</span>
+                        <span class="text-white/90 text-[0.85em]">▾</span>
+                    </button>
+                </div>
+
+                <!-- 2. 중앙 주사위 & 차례 컨트롤러 -->
+                <div class="relative z-20 flex flex-col items-center w-full max-w-[92%] gap-[clamp(4px,1.1vmin,11px)]">
+                    <!-- 현재 차례 표시 -->
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 bg-white/92 backdrop-blur-sm px-3 py-1.5 rounded-2xl border-2 border-[#124E96]/25 shadow-md">
+                        <span class="text-[clamp(10px,1.3vmin,13px)] font-bold text-slate-500">차례</span>
+                        <div id="turnTeamBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-white font-title text-[clamp(11px,1.65vmin,16px)] shadow-sm bg-red-500">
+                            <span>✈️</span>
+                            <span id="turnTeamName">빨강팀</span>
+                        </div>
+                        <span id="lapBadge" class="text-[clamp(9px,1.2vmin,12px)] font-title px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                            1바퀴
+                        </span>
+                    </div>
+
+                    <!-- 3D 주사위 (1개 / 2개 전환) -->
+                    <div class="flex items-center justify-center gap-[clamp(8px,2vmin,18px)] my-0.5">
+                        <button type="button" class="dice-scene" id="dice1Click" title="주사위 굴리기">
+                            <div class="dice-cube" id="diceCube1">
+                                <div class="dice-face face-1"><div></div><div></div><div></div><div></div><div class="dot red"></div><div></div><div></div><div></div><div></div></div>
+                                <div class="dice-face face-2"><div class="dot"></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div class="dot"></div></div>
+                                <div class="dice-face face-3"><div class="dot"></div><div></div><div></div><div></div><div class="dot"></div><div></div><div></div><div></div><div class="dot"></div></div>
+                                <div class="dice-face face-4"><div class="dot"></div><div></div><div class="dot"></div><div></div><div></div><div></div><div class="dot"></div><div></div><div class="dot"></div></div>
+                                <div class="dice-face face-5"><div class="dot"></div><div></div><div class="dot"></div><div></div><div class="dot"></div><div></div><div class="dot"></div><div></div><div class="dot"></div></div>
+                                <div class="dice-face face-6"><div class="dot"></div><div></div><div class="dot"></div><div class="dot"></div><div></div><div class="dot"></div><div class="dot"></div><div></div><div class="dot"></div></div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="dice-scene" id="dice2Click" title="주사위 굴리기">
+                            <div class="dice-cube" id="diceCube2">
+                                <div class="dice-face face-1"><div></div><div></div><div></div><div></div><div class="dot red"></div><div></div><div></div><div></div><div></div></div>
+                                <div class="dice-face face-2"><div class="dot"></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div class="dot"></div></div>
+                                <div class="dice-face face-3"><div class="dot"></div><div></div><div></div><div></div><div class="dot"></div><div></div><div></div><div></div><div class="dot"></div></div>
+                                <div class="dice-face face-4"><div class="dot"></div><div></div><div class="dot"></div><div></div><div></div><div></div><div class="dot"></div><div></div><div class="dot"></div></div>
+                                <div class="dice-face face-5"><div class="dot"></div><div></div><div class="dot"></div><div></div><div class="dot"></div><div></div><div class="dot"></div><div></div><div class="dot"></div></div>
+                                <div class="dice-face face-6"><div class="dot"></div><div></div><div class="dot"></div><div class="dot"></div><div></div><div class="dot"></div><div class="dot"></div><div></div><div class="dot"></div></div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- 주사위 결과 / 안내 -->
+                    <div id="diceStatus" class="font-title text-[clamp(11px,1.75vmin,17px)] text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)] h-[clamp(16px,2.4vmin,24px)] flex items-center text-center">
+                        주사위를 굴려 출발해 보세요!
+                    </div>
+
+                    <!-- 주사위 굴리기 & 1/2개 토글 -->
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                        <button type="button" id="btnRollDice" class="btn-3d px-[clamp(14px,3vmin,26px)] py-[clamp(6px,1.15vmin,11px)] rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-title text-[clamp(13px,2vmin,20px)] border-b-4 border-amber-600 shadow-lg">
+                            🎲 주사위 굴리기
+                        </button>
+                        <button type="button" id="btnToggleDiceCount" class="btn-3d px-2.5 py-[clamp(6px,1.1vmin,10px)] rounded-xl bg-white/90 hover:bg-white text-[#124E96] font-title text-[clamp(10px,1.4vmin,14px)] border-b-2 border-slate-300 shadow">
+                            주사위 2개
+                        </button>
+                    </div>
+
+                    <!-- 수동 이동 -->
+                    <div class="flex items-center justify-center gap-1.5">
+                        <button type="button" id="btnStepBack" class="btn-3d px-2.5 py-1 rounded-xl bg-emerald-950/45 hover:bg-emerald-950/65 text-white font-title text-[clamp(10px,1.35vmin,13px)] border border-white/30">
+                            ◀ 1칸
+                        </button>
+                        <button type="button" id="btnStepForward" class="btn-3d px-2.5 py-1 rounded-xl bg-emerald-950/45 hover:bg-emerald-950/65 text-white font-title text-[clamp(10px,1.35vmin,13px)] border border-white/30">
+                            1칸 ▶
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 대각선 황금열쇠 카드 더미 -->
+                <button type="button" id="btnGoldenKeyDeck" class="golden-key-deck" title="황금열쇠 카드 뽑기">
+                    <div class="key-card-layer back-2"></div>
+                    <div class="key-card-layer back-1"></div>
+                    <div class="key-card-layer">
+                        <span class="text-[clamp(22px,4vmin,40px)] drop-shadow-sm">🔑</span>
+                        <span class="font-title text-[clamp(8px,1.3vmin,13px)] text-amber-950 mt-0.5 leading-tight">황금열쇠</span>
+                    </div>
+                </button>
+
+                <!-- 3. 하단: 팀 미니 배지 + 유틸리티 툴바 -->
+                <div class="relative z-20 w-full flex flex-wrap items-center justify-between gap-1.5 pt-1">
+                    <div id="teamPillsBar" class="flex flex-wrap items-center gap-1"></div>
+
+                    <div class="flex items-center gap-1 ml-auto flex-wrap justify-end">
+                        <button type="button" id="btnOpenSetup" class="btn-3d px-2 py-1 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-title text-[clamp(9px,1.2vmin,12.5px)] shadow border border-amber-500" title="학년·교과·팀 설정">
+                            ⚙️ 게임 설정
+                        </button>
+                        <button type="button" id="btnOpenTeacher" class="btn-3d px-2 py-1 rounded-xl bg-white/92 hover:bg-white text-violet-700 font-title text-[clamp(9px,1.2vmin,12.5px)] shadow border border-violet-200" title="교사용 미션 편집">
+                            ✏️ 미션 편집
+                        </button>
+                        <button type="button" id="btnSoundToggle" class="btn-3d px-2 py-1 rounded-xl bg-white/92 hover:bg-white text-slate-700 font-title text-[clamp(9px,1.2vmin,12.5px)] shadow border border-slate-200" title="효과음 켜기/끄기">
+                            🔊 효과음
+                        </button>
+                        <button type="button" id="btnOpenTutorial" class="btn-3d px-2 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-[#124E96] font-title text-[clamp(9px,1.2vmin,12.5px)] shadow border border-sky-300" title="인터페이스 안내 보기">
+                            ? 안내
+                        </button>
+                        <button type="button" id="btnResetGame" class="btn-3d px-2 py-1 rounded-xl bg-white/92 hover:bg-white text-rose-600 font-title text-[clamp(9px,1.2vmin,12.5px)] shadow border border-rose-200" title="새 게임 시작">
+                            🔄 새 게임
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 1. 첫 실행 인터페이스 안내 오버레이 -->
+    <div id="tutorialOverlay" class="hidden fixed inset-0 z-[55] bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="w-full max-w-2xl my-auto flex flex-col gap-3 sm:gap-4">
+            <div class="text-center text-white">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-900 font-title text-xs sm:text-sm mb-1 shadow">2022 개정 교육과정 · 한눈에 보는 안내</span>
+                <h2 class="font-title text-2xl sm:text-3xl drop-shadow">우리 반 부루마불, 이렇게 놀아요!</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                <div class="tutorial-card p-3.5 flex items-start gap-2.5">
+                    <span class="tutorial-badge">1</span>
+                    <div>
+                        <div class="font-title text-[#124E96] text-sm sm:text-base">학년·교과·팀명 설정 ↗</div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-snug mt-0.5">로고 아래 <b>학년 배지</b>나 하단 <b>⚙️ 게임 설정</b>에서 1~6학년, 교과, 팀명을 자유롭게 바꿔요.</p>
+                    </div>
+                </div>
+                <div class="tutorial-card p-3.5 flex items-start gap-2.5">
+                    <span class="tutorial-badge">2</span>
+                    <div>
+                        <div class="font-title text-[#124E96] text-sm sm:text-base">주사위 굴리기 & 자동 차례 전환 🎲</div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-snug mt-0.5">주사위를 굴려 이동한 뒤 미션을 닫으면 <b>자동으로 다음 팀 차례</b>로 넘어가요.</p>
+                    </div>
+                </div>
+                <div class="tutorial-card p-3.5 flex items-start gap-2.5">
+                    <span class="tutorial-badge">3</span>
+                    <div>
+                        <div class="font-title text-[#124E96] text-sm sm:text-base">황금열쇠 & 우주여행 🔑🚀</div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-snug mt-0.5"><b>황금열쇠 더미</b>로 깜짝 카드를 뽑고, <b>우주여행</b> 칸에 멈추면 원하는 칸으로 바로 워프해요.</p>
+                    </div>
+                </div>
+                <div class="tutorial-card p-3.5 flex items-start gap-2.5">
+                    <span class="tutorial-badge">4</span>
+                    <div>
+                        <div class="font-title text-[#124E96] text-sm sm:text-base">힌트·정답 보기 & 바퀴별 새 문제 ✨</div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-snug mt-0.5">한 바퀴를 돌아 같은 칸에 멈춰도 <b>이미 푼 문제는 겹치지 않고 새 문제</b>가 출제돼요!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-center pt-1">
+                <button type="button" id="btnCloseTutorial" class="btn-3d w-full sm:w-auto px-8 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-title text-lg sm:text-xl border-b-4 border-amber-600 shadow-xl">
+                    ✅ 확인하고 게임 시작!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 게임 설정 모달 -->
+    <div id="setupModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-xl max-h-[90vh] rounded-3xl shadow-2xl border-4 border-[#124E96] flex flex-col overflow-hidden modal-pop">
+            <div class="bg-[#124E96] p-4 flex items-center justify-between text-white">
+                <div>
+                    <h3 class="font-title text-2xl">⚙️ 게임 설정</h3>
+                    <p class="text-xs sm:text-sm text-sky-100">학년을 고르면 2022 개정 추천 교과가 자동으로 선택돼요!</p>
+                </div>
+                <button type="button" id="btnCloseSetup" class="btn-3d w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white font-title text-lg">✕</button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-5 bg-[#FDFBF7] flex-1">
+                <!-- 학년 선택 -->
+                <div id="gradeSection">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="font-title text-lg text-[#124E96]">1. 학년 선택 (1~6학년)</label>
+                        <span id="gradeHintText" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#124E96]">현재 선택: 2학년</span>
+                    </div>
+                    <div id="gradeSelector" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        <button type="button" data-grade="1" class="grade-btn py-2.5 rounded-xl font-title text-sm sm:text-base border-2 bg-white text-slate-700 border-slate-200 hover:border-sky-400">1학년</button>
+                        <button type="button" data-grade="2" class="grade-btn py-2.5 rounded-xl font-title text-sm sm:text-base border-2 bg-white text-slate-700 border-slate-200 hover:border-sky-400">2학년</button>
+                        <button type="button" data-grade="3" class="grade-btn py-2.5 rounded-xl font-title text-sm sm:text-base border-2 bg-white text-slate-700 border-slate-200 hover:border-sky-400">3학년</button>
+                        <button type="button" data-grade="4" class="grade-btn py-2.5 rounded-xl font-title text-sm sm:text-base border-2 bg-white text-slate-700 border-slate-200 hover:border-sky-400">4학년</button>
+                        <button type="button" data-grade="5" class="grade-btn py-2.5 rounded-xl font-title text-sm sm:text-base border-2 bg-white text-slate-700 border-slate-200 hover:border-sky-400">5학년</button>
+                        <button type="button" data-grade="6" class="grade-btn py-2.5 rounded-xl font-title text-sm sm:text-base border-2 bg-white text-slate-700 border-slate-200 hover:border-sky-400">6학년</button>
+                    </div>
+                </div>
+
+                <!-- 교과 선택 -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="font-title text-lg text-[#124E96]">2. 교과 선택</label>
+                        <span class="text-xs text-slate-500">최소 1개 이상 선택</span>
+                    </div>
+                    <div id="subjectSelector" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- 팀 수 & 팀명 -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="font-title text-lg text-[#124E96]">3. 팀 수 및 팀명(이름) 설정</label>
+                        <div id="teamCountSelector" class="flex gap-1"></div>
+                    </div>
+                    <div id="teamNameInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+            </div>
+
+            <div class="p-3.5 bg-white border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" id="btnCancelSetup" class="btn-3d px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-title text-base">
+                    취소
+                </button>
+                <button type="button" id="btnApplySetup" class="btn-3d px-6 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-title text-base border-b-4 border-amber-600 shadow">
+                    ✅ 저장하고 적용하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 미션 카드 모달 -->
+    <div id="missionModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+        <div id="missionCard" class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-4 overflow-hidden modal-pop">
+            <div id="missionHeader" class="p-4 sm:p-5 text-center text-white relative">
+                <button type="button" id="btnCloseMissionX" class="btn-3d absolute top-3 right-3 w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 text-white font-title text-base">✕</button>
+                <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/25 backdrop-blur-sm font-title text-base sm:text-lg mb-1">
+                    <span id="missionIcon">📖</span>
+                    <span id="missionCategoryName">국어 미션</span>
+                </div>
+                <div id="missionUnitTag" class="text-xs sm:text-sm font-bold text-amber-100">2학년 · 국어</div>
+                <div id="missionSubText" class="text-xs opacity-90 mt-0.5">빨강팀의 도전!</div>
+            </div>
+
+            <div class="p-5 sm:p-6 text-center bg-[#FDFBF7]">
+                <!-- 바퀴별 새 문제 배지 -->
+                <div id="freshBadgeRow" class="hidden mb-3 flex flex-wrap items-center justify-center gap-1.5">
+                    <span id="freshStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-title text-xs">
+                        ✨ NEW · 1바퀴 새 문제
+                    </span>
+                    <span id="freshRemainBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-bold text-xs">
+                        남은 새 문제 7/8
+                    </span>
+                </div>
+
+                <div id="missionContent" class="font-title text-xl sm:text-[23px] leading-relaxed text-slate-800 min-h-[96px] flex items-center justify-center break-keep">
+                    미션 내용
+                </div>
+
+                <!-- 힌트 / 정답 토글 -->
+                <div id="hintAnswerControls" class="hidden mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" id="btnToggleHint" class="hidden btn-3d px-4 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-title text-sm sm:text-base border border-sky-300">
+                        💡 힌트 보기
+                    </button>
+                    <button type="button" id="btnToggleAnswer" class="hidden btn-3d px-4 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-title text-sm sm:text-base border border-emerald-300">
+                        ✅ 정답 보기
+                    </button>
+                </div>
+                <div id="missionHintBox" class="hidden mt-3 p-3 rounded-2xl bg-sky-50 border-2 border-sky-200 text-sky-950 text-sm sm:text-base text-left leading-relaxed">
+                    <span class="font-title text-sky-700 mr-1">💡 힌트:</span><span id="missionHintText"></span>
+                </div>
+                <div id="missionAnswerBox" class="hidden mt-2.5 p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-950 text-sm sm:text-base text-left leading-relaxed">
+                    <span class="font-title text-emerald-700 mr-1">✅ 정답/예시:</span><span id="missionAnswerText"></span>
+                </div>
+
+                <!-- 30초 / 60초 활동 타이머 -->
+                <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                    <span class="font-title text-slate-600 text-sm">⏱️</span>
+                    <button type="button" id="btnTimer30" class="btn-3d px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 font-title text-xs sm:text-sm">30초</button>
+                    <button type="button" id="btnTimer60" class="btn-3d px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 font-title text-xs sm:text-sm">60초</button>
+                    <button type="button" id="btnTimerToggle" class="btn-3d px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-title text-xs sm:text-sm">시작</button>
+                    <button type="button" id="btnTimerReset" class="btn-3d px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-title text-xs sm:text-sm">초기화</button>
+                    <span id="timerDisplay" class="font-title text-xl text-rose-500 min-w-[52px]">00:30</span>
+                </div>
+
+                <!-- 액션 버튼 -->
+                <div class="mt-5 grid grid-cols-2 gap-3">
+                    <button type="button" id="btnMissionRetry" class="btn-3d py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-title text-base sm:text-lg border-b-4 border-slate-400">
+                        🎲 한 번 더!
+                    </button>
+                    <button type="button" id="btnMissionDone" class="btn-3d py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-title text-base sm:text-lg border-b-4 border-amber-600 shadow">
+                        ✅ 완료 (다음 팀 차례)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 교사용 미션 편집 모달 -->
+    <div id="teacherModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-2xl border-2 border-violet-300 flex flex-col overflow-hidden modal-pop">
+            <div class="bg-violet-50 p-4 flex items-center justify-between border-b border-violet-100">
+                <div>
+                    <h3 class="font-title text-2xl text-violet-900">✏️ 교사용 미션 편집</h3>
+                    <p id="teacherBandDesc" class="text-xs sm:text-sm text-violet-600">학년과 교과를 선택해 나만의 문제를 추가할 수 있어요.</p>
+                </div>
+                <button type="button" id="btnCloseTeacher" class="btn-3d w-9 h-9 rounded-full bg-white text-violet-700 font-title text-lg border border-violet-200">✕</button>
+            </div>
+
+            <!-- 학년 & 교과 탭 -->
+            <div class="p-3 bg-[#FDFBF7] border-b border-slate-200 space-y-2">
+                <div id="teacherGradeTabs" class="flex flex-wrap gap-1.5"></div>
+                <div id="teacherCatTabs" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- 새 미션 추가 폼 -->
+            <div class="p-3 border-b border-slate-200 flex flex-col gap-2 bg-white">
+                <div class="flex gap-2">
+                    <input id="newMissionUnit" type="text" placeholder="단원/주제 (예: 국어·글쓰기)" class="w-40 sm:w-48 px-3 py-2 rounded-xl border border-slate-300 focus:border-violet-400 focus:outline-none text-xs sm:text-sm">
+                    <input id="newMissionInput" type="text" placeholder="새 미션/문제 내용을 입력해 주세요..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:border-violet-400 focus:outline-none text-sm sm:text-base">
+                    <button type="button" id="btnAddMission" class="btn-3d px-4 py-2 rounded-xl bg-violet-500 hover:bg-violet-600 text-white font-title text-base shrink-0">
+                        + 추가
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="newMissionHint" type="text" placeholder="💡 힌트/팁 (선택)" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50/50 focus:border-sky-400 focus:outline-none text-xs sm:text-sm">
+                    <input id="newMissionAnswer" type="text" placeholder="✅ 정답 또는 모범 예시 (선택)" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/50 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm">
+                </div>
+            </div>
+
+            <div id="teacherList" class="p-3 overflow-y-auto space-y-2 flex-1 bg-[#FDFBF7]"></div>
+
+            <div class="p-3 bg-white border-t border-slate-200 flex justify-between items-center">
+                <button type="button" id="btnResetMissions" class="text-xs sm:text-sm text-rose-500 hover:text-rose-700 font-title underline cursor-pointer">
+                    추가한 커스텀 미션 초기화
+                </button>
+                <button type="button" id="btnTeacherSaveClose" class="btn-3d px-5 py-2 rounded-xl bg-violet-500 hover:bg-violet-600 text-white font-title text-base">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            'use strict';
+
+            /******************************************************************
+             * 1. 2022 개정 교육과정 학년별(1~6학년) 문제 은행 & 황금열쇠
+             ******************************************************************/
+            const SETTINGS_KEY = 'our_class_bm_2022_settings_v1';
+            const CUSTOM_MISSIONS_KEY = 'our_class_bm_2022_custom_v1';
+            const TUTORIAL_KEY = 'our_class_bm_2022_tutorial_v1';
+
+            const GOLDEN_KEY_CARDS = [
+                { id: 'gk_1', unit: '황금열쇠', q: '🔑 행운의 열쇠! 앞으로 2칸 이동해요! (수동 이동 +1칸 버튼을 2번 눌러 주세요)', hint: '이동한 칸의 미션에도 도전해 볼까요?', answer: '우리 모둠 파이팅! 앞으로 2칸 점프!' },
+                { id: 'gk_2', unit: '황금열쇠', q: '🔑 응원 열쇠! 뒤로 1칸 이동한 뒤, 우리 모둠만의 힘찬 응원 구호를 외쳐 보세요!', hint: '“우리 모둠 최고!”처럼 짧고 신나게 외쳐요.', answer: '예시: “하나, 둘, 셋! 빨강팀 파이팅!”' },
+                { id: 'gk_3', unit: '황금열쇠', q: '🔑 보너스 열쇠! 주사위를 한 번 더 굴릴 수 있는 찬스! (완료 후 하단에서 우리 팀을 다시 눌러 주세요)', hint: '행운의 더블 찬스예요!', answer: '한 번 더 신나게 굴려 보아요!' },
+                { id: 'gk_4', unit: '황금열쇠', q: '🔑 자리 바꾸기 열쇠! 원하는 다른 팀과 자리를 바꾸거나, 그대로 앞으로 1칸 이동해요!', hint: '모둠 친구들과 상의해서 선택해 보세요.', answer: '우리 팀에 유리한 선택을 해 보세요!' },
+                { id: 'gk_5', unit: '황금열쇠', q: '🔑 우주여행 티켓 획득! 보드판에서 가고 싶은 칸을 골라 이동할 수 있어요!', hint: '우주여행 칸을 누르면 원하는 칸으로 워프할 수 있어요.', answer: '가고 싶은 교과 칸이나 마음 나눔터로 떠나 보세요!' },
+                { id: 'gk_6', unit: '황금열쇠', q: '🔑 만세 열쇠! 우리 모둠 전원 5초 동안 두 팔 벌려 만세하고 서로 칭찬 1마디씩 나눠요!', hint: '밝은 표정으로 눈을 맞추며 말해 보세요.', answer: '예시: “오늘 열심히 참여해서 정말 멋져!”' },
+                { id: 'gk_7', unit: '황금열쇠', q: '🔑 배려 열쇠! 다음 차례 팀에게 따뜻한 응원 박수 3번을 보내고 앞으로 1칸 이동해요!', hint: '짝짝짝! 힘찬 박수로 응원해요.', answer: '서로 응원하는 멋진 우리 반!' },
+                { id: 'gk_8', unit: '황금열쇠', q: '🔑 선생님과 가위바위보! 이기면 앞으로 2칸, 비기면 앞으로 1칸 이동해요!', hint: '대표 1명이 나와서 선생님과 대결해 보세요.', answer: '승리(+2칸) / 무승부(+1칸) / 아쉽지만 다음 기회에!' },
+                { id: 'gk_9', unit: '황금열쇠', q: '🔑 리프레시 열쇠! 우리 반 모든 팀이 함께 자리에서 일어나 10초 동안 기지개 스트레칭!', hint: '어깨와 목을 부드럽게 쭉쭉 펴 주세요.', answer: '몸이 가벼워지고 집중력이 쑥쑥 올라가요!' },
+                { id: 'gk_10', unit: '황금열쇠', q: '🔑 행운의 3칸 점프! 앞으로 3칸 힘차게 이동해요!', hint: '+1칸 버튼을 3번 눌러 이동해 주세요.', answer: '출발 칸을 지나면 다음 바퀴로 넘어가요!' },
+                { id: 'gk_11', unit: '황금열쇠', q: '🔑 마음 나누기 보너스! 옆 친구에게 고마운 말 한마디를 전하고 앞으로 1칸 이동해요!', hint: '작은 일이라도 진심을 담아 말해 보세요.', answer: '예시: “아까 지우개 빌려줘서 정말 고마워!”' },
+                { id: 'gk_12', unit: '황금열쇠', q: '🔑 도전 열쇠! 1칸 뒤로 가서 새로운 미션에 한 번 더 도전해 보세요!', hint: '뒤로 1칸 이동한 뒤 그 칸을 클릭해 보세요.', answer: '새로운 문제로 실력을 한 단계 더 키워요!' }
+            ];
+
+            // 1~6학년 2022 개정 교육과정 정합성 문제 은행 (각 학년 교과별 8문항)
+            const CURRICULUM_DB = {
+                1: {
+                    korean: [
+                        { id: 'g1_ko_1', unit: '1학년 · 국어(받침 있는 낱말)', q: '‘ㅁ’ 받침이 들어간 낱말을 2가지 이상 찾아 말해 보세요!', hint: '먹는 음식이나 몸의 부분, 계절을 떠올려 보세요.', answer: '예시: 봄, 밤, 곰, 김, 솜, 감, 구름, 마음 등' },
+                        { id: 'g1_ko_2', unit: '1학년 · 국어(문장부호)', q: '“오늘 급식이 정말 맛있어요”와 “너는 무엇을 좋아하니” 끝에 알맞은 문장부호는 무엇일까요?', hint: '설명하는 문장과 묻는 문장을 구별해 보세요.', answer: '마침표(.)와 물음표(?) — “맛있어요.” / “좋아하니?”' },
+                        { id: 'g1_ko_3', unit: '1학년 · 국어(바른 인사말)', q: '아침에 교실에 들어와 선생님과 친구들을 만났을 때 알맞은 인사말을 공손하게 해 보세요!', hint: '밝은 표정으로 눈을 맞추며 인사해 보아요.', answer: '예시: “선생님, 안녕하세요!” / “친구들아, 안녕!”' },
+                        { id: 'g1_ko_4', unit: '1학년 · 국어(짧은 문장 만들기)', q: '‘강아지’와 ‘달리다’를 넣어 짧은 문장을 1개 만들어 말해 보세요!', hint: '“강아지가 ~ 달려요.”처럼 이어 보세요.', answer: '예시: “강아지가 운동장에서 신나게 달려요.”' },
+                        { id: 'g1_ko_5', unit: '1학년 · 국어(인물의 마음)', q: '친구가 아끼던 연필을 잃어버려 울고 있다면, 친구의 마음은 어떨까요? 위로하는 말도 해 주세요.', hint: '속상하고 슬픈 마음을 먼저 공감해 주세요.', answer: '속상하고 슬플 것 같아요. “괜찮아, 같이 찾아보자!”' },
+                        { id: 'g1_ko_6', unit: '1학년 · 국어(띄어쓰기 기초)', q: '‘나비가꽃에앉아요’를 알맞게 띄어 읽고, 몇 덩어리로 나누어지는지 말해 보세요!', hint: '누가 / 어디에 / 무엇을 하는지로 나누어 보세요.', answer: '“나비가 / 꽃에 / 앉아요.” (3덩어리)' },
+                        { id: 'g1_ko_7', unit: '1학년 · 국어(끝말잇기)', q: '‘사과’로 시작하는 끝말잇기를 모둠 친구들과 4번 이어 보세요!', hint: '사과 → 과자 → 자전거 → 거울…', answer: '예시: 사과 → 과자 → 자두 → 두부 → 부채' },
+                        { id: 'g1_ko_8', unit: '1학년 · 국어(매체·표지판)', q: '복도에 붙은 ‘조용히 걸어요’ 표지판을 보면 어떻게 행동해야 할까요?', hint: '표지판의 그림과 글이 알려 주는 약속을 말해 보세요.', answer: '뛰지 않고 작은 소리로 천천히 걸어 다녀요.' }
+                    ],
+                    math: [
+                        { id: 'g1_ma_1', unit: '1학년 · 수학(9까지의 수 가르기)', q: '수 8을 두 수로 가르는 방법을 2가지 이상 말해 보세요!', hint: '손가락 8개를 펴고 두 묶음으로 나누어 보세요.', answer: '예시: 1과 7, 2와 6, 3과 5, 4와 4' },
+                        { id: 'g1_ma_2', unit: '1학년 · 수학(여러 가지 모양)', q: '교실에서 상자 모양, 둥근기둥 모양, 공 모양 물건을 각각 1개씩 찾아 말해 보세요!', hint: '필통, 물병, 공이나 지구본 등을 살펴보세요.', answer: '예시: 상자(책·지우개), 둥근기둥(딱풀·텀블러), 공(구슬·지구본)' },
+                        { id: 'g1_ma_3', unit: '1학년 · 수학(한 자리 수 덧셈·뺄셈)', q: '사과가 5개 있는데 4개를 더 받았습니다. 모두 몇 개일까요? 식으로 말해 보세요!', hint: '5와 4를 모아 보세요.', answer: '5 + 4 = 9 (모두 9개)' },
+                        { id: 'g1_ma_4', unit: '1학년 · 수학(비교하기)', q: '내 연필과 지우개 중 어느 것이 더 길고, 어느 것이 더 무거운지 비교해 말해 보세요!', hint: '끝을 나란히 맞추어 길이를 비교해요.', answer: '예시: “연필이 지우개보다 더 길어요.”' },
+                        { id: 'g1_ma_5', unit: '1학년 · 수학(100까지의 수)', q: '10개씩 묶음이 4개, 낱개가 7개이면 얼마일까요? 두 가지 방법으로 읽어 보세요!', hint: '40과 7을 합쳐 보세요.', answer: '47 (사십칠, 마흔일곱)' },
+                        { id: 'g1_ma_6', unit: '1학년 · 수학(시계 보기)', q: '시계의 짧은바늘이 3과 4 사이, 긴바늘이 6을 가리키면 몇 시 몇 분일까요?', hint: '긴바늘이 6에 있으면 30분이에요.', answer: '3시 30분' },
+                        { id: 'g1_ma_7', unit: '1학년 · 수학(규칙 찾기)', q: '🔴🔵🔴🔵🔴 다음에는 어떤 색깔이 올까요? 규칙을 설명해 보세요!', hint: '어떤 모양이 반복되고 있나요?', answer: '🔵 (빨강, 파랑이 번갈아 나오는 규칙이에요.)' },
+                        { id: 'g1_ma_8', unit: '1학년 · 수학(10 만들기)', q: '7에 얼마를 더하면 10이 될까요? 6에 얼마를 더하면 10이 될까요?', hint: '열 손가락을 이용해 짝꿍 수를 찾아보세요.', answer: '7 + 3 = 10 (3) / 6 + 4 = 10 (4)' }
+                    ],
+                    integrated: [
+                        { id: 'g1_in_1', unit: '1학년 · 통합(학교)', q: '우리 학교에서 안전하게 생활하기 위해 꼭 지켜야 할 복도 예절 1가지를 말해 보세요!', hint: '오른쪽으로 걷기, 뛰지 않기 등을 떠올려 보세요.', answer: '예시: 복도에서는 오른쪽으로 천천히 걸어 다녀요.' },
+                        { id: 'g1_in_2', unit: '1학년 · 통합(학교)', q: '등하굣길 횡단보도를 건널 때 지켜야 할 교통안전 약속을 몸으로 표현해 보세요!', hint: '멈추고, 좌우를 살피고, 손을 들고 건너요.', answer: '초록불에 좌우를 살피고 손을 들며 건너요.' },
+                        { id: 'g1_in_3', unit: '1학년 · 통합(사람들)', q: '가족이나 이웃에게 고마웠던 일 1가지를 친구들에게 들려주세요!', hint: '밥을 차려 주시거나 도와주셨던 순간을 떠올려 보세요.', answer: '예시: “매일 아침 등교 준비를 도와주시는 부모님께 고마워요.”' },
+                        { id: 'g1_in_4', unit: '1학년 · 통합(사람들)', q: '우리 주변에서 우리를 도와주시는 고마운 분들(소방관, 경찰관, 급식실 선생님 등) 중 한 분을 소개해 보세요!', hint: '어떤 일을 하시는지 말해 보세요.', answer: '예시: “소방관님은 불을 끄고 위험한 사람들을 구해 주세요.”' },
+                        { id: 'g1_in_5', unit: '1학년 · 통합(우리나라)', q: '우리나라를 대표하는 국기와 국화(나라꽃)의 이름은 무엇일까요?', hint: '태극 무늬가 있는 깃발과 여름에 피는 꽃이에요.', answer: '태극기와 무궁화' },
+                        { id: 'g1_in_6', unit: '1학년 · 통합(우리나라)', q: '제기차기, 윷놀이, 투호 중 하나를 골라 말없이 몸으로 표현하고 친구들이 맞혀 보세요!', hint: '놀이를 할 때의 동작을 크게 보여 주세요.', answer: '전통놀이를 즐겁게 몸으로 표현해 보아요!' },
+                        { id: 'g1_in_7', unit: '1학년 · 통합(탐험)', q: '봄·여름·가을·겨울 중 내가 가장 좋아하는 계절과 그 계절의 특징 1가지를 말해 보세요!', hint: '날씨, 꽃, 눈, 단풍 등을 떠올려 보세요.', answer: '예시: “가을을 좋아해요. 나뭇잎이 빨갛고 노랗게 물들어요.”' },
+                        { id: 'g1_in_8', unit: '1학년 · 통합(탐험)', q: '학교 화단이나 공원에서 볼 수 있는 동식물·곤충 2가지를 말하고 특징을 소개해 보세요!', hint: '개미, 나비, 민들레, 참새 등을 떠올려 보세요.', answer: '예시: 개미는 다리가 6개이고, 민들레는 노란 꽃이 펴요.' }
+                    ],
+                    sharing: [
+                        { id: 'g1_sh_1', unit: '1학년 · 나누기', q: '옆에 앉은 친구의 좋은 점 1가지를 찾아 따뜻하게 칭찬해 주세요!', hint: '웃는 모습, 친절함, 정리 정돈 등을 칭찬해 보세요.', answer: '예시: “너는 항상 밝게 웃어 줘서 기분이 좋아!”' },
+                        { id: 'g1_sh_2', unit: '1학년 · 나누기', q: '오늘 내 기분을 날씨(맑음, 구름, 비, 무지개 등)로 표현하고 이유를 말해 보세요!', hint: '기분이 좋으면 맑음이나 무지개로 말해 보세요.', answer: '예시: “오늘은 보드게임을 해서 무지개 날씨예요!”' },
+                        { id: 'g1_sh_3', unit: '1학년 · 나누기', q: '최근에 친구에게 고마웠던 일 1가지를 말해 보세요!', hint: '물건을 빌려주거나 같이 놀아 준 일을 떠올려 보세요.', answer: '예시: “같이 줄넘기해 줘서 정말 고마웠어!”' },
+                        { id: 'g1_sh_4', unit: '1학년 · 나누기', q: '우리 반 모두가 행복해지기 위해 꼭 지키고 싶은 약속 1가지를 말해 보세요!', hint: '고운 말 쓰기, 차례 지키기 등이 있어요.', answer: '예시: “친구에게 고운 말을 쓰고 서로 양보해요.”' },
+                        { id: 'g1_sh_5', unit: '1학년 · 나누기', q: '내가 잘하는 것 1가지를 자신 있게 자랑해 보세요!', hint: '달리기, 그림 그리기, 정리하기 등 무엇이든 좋아요.', answer: '예시: “나는 그림을 정성껏 잘 그려요!”' },
+                        { id: 'g1_sh_6', unit: '1학년 · 나누기', q: '모둠 친구들과 모두 하이파이브하며 “우리 최고야!”를 외쳐 보세요!', hint: '밝은 목소리로 함께 외쳐요.', answer: '다 함께 힘차게 하이파이브!' },
+                        { id: 'g1_sh_7', unit: '1학년 · 나누기', q: '기분이 최고로 좋을 때의 표정을 3초 동안 지어 친구들에게 보여 주세요!', hint: '가장 환한 미소를 지어 보세요.', answer: '모두가 따라 웃게 되는 행복한 미소!' },
+                        { id: 'g1_sh_8', unit: '1학년 · 나누기', q: '쉬는 시간에 친구들과 꼭 함께 하고 싶은 놀이를 말해 보세요!', hint: '끝말잇기, 종이접기, 딱지치기 등 무엇이든 좋아요.', answer: '예시: “쉬는 시간에 같이 종이비행기 접기 하고 싶어요!”' }
+                    ]
+                },
+                2: {
+                    korean: [
+                        { id: 'g2_ko_1', unit: '2학년 · 국어(시·말놀이)', q: '‘아장아장, 폴짝폴짝, 데굴데굴’ 중 하나를 골라 리듬을 살려 문장으로 말해 보세요!', hint: '모양이나 움직임을 흉내 내는 말이에요.', answer: '예시: “토끼가 풀밭 위를 폴짝폴짝 뛰어다녀요.”' },
+                        { id: 'g2_ko_2', unit: '2학년 · 국어(꾸며 주는 말)', q: '“나비가 날아갑니다.”에 꾸며 주는 말을 2개 넣어 문장을 길게 늘려 보세요!', hint: '어떤 나비가, 어떻게 날아가나요?', answer: '예시: “노란 나비가 하늘하늘 날아갑니다.”' },
+                        { id: 'g2_ko_3', unit: '2학년 · 국어(겪은 일 말하기)', q: '어제 있었던 일을 ‘처음-중간-끝’ 차례대로 3문장으로 말해 보세요!', hint: '언제, 어디서, 무엇을 했는지 순서대로 말해요.', answer: '예시: “어제 공원에 갔어요. 친구와 술래잡기를 했어요. 땀이 났지만 즐거웠어요.”' },
+                        { id: 'g2_ko_4', unit: '2학년 · 국어(낱말의 뜻)', q: '‘넓다, 가볍다, 밝다’의 반대말을 각각 말해 보세요!', hint: '크기, 무게, 빛의 반대되는 낱말이에요.', answer: '넓다 ↔ 좁다 / 가볍다 ↔ 무겁다 / 밝다 ↔ 어둡다' },
+                        { id: 'g2_ko_5', unit: '2학년 · 국어(마음 전하기)', q: '고마운 친구나 선생님께 전하는 짧은 편지 한 문장을 말해 보세요!', hint: '받는 사람과 고마운 마음을 담아요.', answer: '예시: “선생님, 매일 재미있게 가르쳐 주셔서 감사합니다!”' },
+                        { id: 'g2_ko_6', unit: '2학년 · 국어(인물에게 질문)', q: '동화 속 ‘아기 돼지 삼 형제’의 셋째 돼지에게 궁금한 질문 1가지를 만들어 보세요!', hint: '벽돌집을 지을 때의 마음이나 비결을 물어보세요.', answer: '예시: “벽돌집을 혼자 지을 때 힘들지 않았나요?”' },
+                        { id: 'g2_ko_7', unit: '2학년 · 국어(매체·안내판)', q: '도서관 안내판에 ‘대출 기간: 7일, 조용히 해요’라고 적혀 있다면 꼭 기억할 정보 2가지는 무엇일까요?', hint: '책을 빌릴 수 있는 기간과 지킬 예절을 찾아요.', answer: '책을 7일 동안 빌릴 수 있고, 도서관에서는 조용히 해야 해요.' },
+                        { id: 'g2_ko_8', unit: '2학년 · 국어(대화 예절)', q: '친구가 이야기할 때 잘 듣고 있다는 것을 보여 주는 바른 태도 2가지를 말해 보세요!', hint: '눈 맞춤, 고개 끄덕이기, 끼어들지 않기 등이에요.', answer: '친구의 눈을 바라보고, 고개를 끄덕이며 끝까지 들어요.' }
+                    ],
+                    math: [
+                        { id: 'g2_ma_1', unit: '2학년 · 수학(세 자리 수)', q: '358에서 백의 자리, 십의 자리, 일의 자리 숫자는 각각 얼마를 나타낼까요?', hint: '왼쪽부터 100이 몇 개, 10이 몇 개, 1이 몇 개인지 생각해요.', answer: '백의 자리 3(300), 십의 자리 5(50), 일의 자리 8(8)' },
+                        { id: 'g2_ma_2', unit: '2학년 · 수학(덧셈과 뺄셈)', q: '47 + 28 을 계산하고 정답을 말해 보세요!', hint: '일의 자리 7+8=15에서 10을 받아올림해요.', answer: '75 (47 + 20 = 67, 67 + 8 = 75)' },
+                        { id: 'g2_ma_3', unit: '2학년 · 수학(여러 가지 도형)', q: '삼각형, 사각형, 오각형의 변과 꼭짓점은 각각 몇 개일까요?', hint: '도형 이름 속 숫자와 같아요.', answer: '삼각형(3개), 사각형(4개), 오각형(5개)' },
+                        { id: 'g2_ma_4', unit: '2학년 · 수학(길이 재기)', q: '1m는 몇 cm일까요? 또 1m 25cm는 모두 몇 cm일까요?', hint: '1m = 100cm임을 떠올려 보세요.', answer: '1m = 100cm / 1m 25cm = 125cm' },
+                        { id: 'g2_ma_5', unit: '2학년 · 수학(분류하기)', q: '교실에 있는 학용품(연필, 지우개, 자, 가위 등)을 분류할 수 있는 기준 1가지를 정해 말해 보세요!', hint: '색깔, 모양, 쓰임새, 길이 등으로 나눌 수 있어요.', answer: '예시: “글씨를 쓰는 것과 자르는 것으로 분류할 수 있어요.”' },
+                        { id: 'g2_ma_6', unit: '2학년 · 수학(곱셈구구)', q: '구구단 7 × 6 과 8 × 4 의 값을 빠르게 말해 보세요!', hint: '7단과 8단을 떠올려 보세요.', answer: '7 × 6 = 42 / 8 × 4 = 32' },
+                        { id: 'g2_ma_7', unit: '2학년 · 수학(시각과 시간)', q: '1시간은 몇 분일까요? 1시간 20분은 모두 몇 분일까요?', hint: '60분에 20분을 더해 보세요.', answer: '1시간 = 60분 / 1시간 20분 = 80분' },
+                        { id: 'g2_ma_8', unit: '2학년 · 수학(표와 그래프)', q: '조사한 자료를 표나 그래프로 나타내면 어떤 점이 좋을까요?', hint: '한눈에 비교하기 쉽다는 점을 떠올려 보세요.', answer: '어느 항목이 가장 많고 적은지 한눈에 쉽게 비교할 수 있어요.' }
+                    ],
+                    integrated: [
+                        { id: 'g2_in_1', unit: '2학년 · 통합(나)', q: '1학년 때보다 2학년이 되어 내가 멋지게 자란 점(성장한 점) 1가지를 말해 보세요!', hint: '키, 글씨 쓰기, 줄넘기, 스스로 정리하기 등이에요.', answer: '예시: “스스로 알림장을 챙기고 구구단을 외울 수 있게 되었어요.”' },
+                        { id: 'g2_in_2', unit: '2학년 · 통합(나)', q: '내가 잘하는 것과 앞으로 해 보고 싶은 꿈을 친구들에게 소개해 보세요!', hint: '좋아하는 놀이와 연결해 말해도 좋아요.', answer: '예시: “동물을 사랑해서 수의사가 되고 싶어요.”' },
+                        { id: 'g2_in_3', unit: '2학년 · 통합(자연)', q: '식물이 건강하게 잘 자라기 위해 꼭 필요한 것 2가지를 말해 보세요!', hint: '햇빛, 물, 흙, 바람 등을 떠올려 보세요.', answer: '예시: 햇빛과 물 (그리고 따뜻한 온도, 흙)' },
+                        { id: 'g2_in_4', unit: '2학년 · 통합(자연)', q: '자연을 보호하기 위해 우리가 오늘 바로 실천할 수 있는 행동 1가지를 말해 보세요!', hint: '쓰레기 분리배출, 물 아껴 쓰기, 꽃 꺾지 않기 등이에요.', answer: '예시: “양치할 때 컵을 사용해 물을 아껴 써요.”' },
+                        { id: 'g2_in_5', unit: '2학년 · 통합(마을)', q: '우리 마을(동네)에 있는 장소 2곳과 그곳에서 하는 일을 소개해 보세요!', hint: '도서관, 우체국, 병원, 공원, 시장 등이 있어요.', answer: '예시: 도서관(책 읽기), 병원(아픈 곳 치료하기)' },
+                        { id: 'g2_in_6', unit: '2학년 · 통합(마을)', q: '우리 마을을 안전하고 깨끗하게 지켜 주시는 직업 2가지를 말해 보세요!', hint: '경찰관, 소방관, 환경미화원, 의사 등이에요.', answer: '예시: 소방관, 경찰관, 환경미화원 등' },
+                        { id: 'g2_in_7', unit: '2학년 · 통합(세계)', q: '우리나라 외에 다른 나라의 인사말 2가지를 알고 있는 대로 말해 보세요!', hint: '미국(Hello), 중국(니하오), 일본(곤니치와), 프랑스(봉주르) 등!', answer: '예시: Hello(영어), 니하오(중국), 곤니치와(일본), 봉주르(프랑스)' },
+                        { id: 'g2_in_8', unit: '2학년 · 통합(세계)', q: '세계 여러 나라의 전통 음식 2가지와 어느 나라 음식인지 말해 보세요!', hint: '피자, 쌀국수, 초밥, 타코, 김치 등을 떠올려 보세요.', answer: '예시: 피자(이탈리아), 쌀국수(베트남), 초밥(일본), 타코(멕시코)' }
+                    ],
+                    sharing: [
+                        { id: 'g2_sh_1', unit: '2학년 · 나누기', q: '옆 친구의 장점 2가지를 찾아 구체적으로 칭찬해 주세요!', hint: '행동이나 말투에서 좋았던 점을 말해 보세요.', answer: '예시: “발표를 또박또박 잘하고, 친구를 잘 도와줘서 멋져!”' },
+                        { id: 'g2_sh_2', unit: '2학년 · 나누기', q: '친구가 내 지우개를 말없이 가져가 속상할 때, ‘나-전달법’으로 부드럽게 말해 보세요!', hint: '“네가 ~해서 내가 ~했어. 다음에는 ~해 주면 좋겠어.”', answer: '예시: “말없이 가져가서 내가 당황했어. 다음에는 먼저 물어봐 줘.”' },
+                        { id: 'g2_sh_3', unit: '2학년 · 나누기', q: '우리 반의 자랑거리 1가지를 친구들 앞에서 소개해 보세요!', hint: '분위기, 급식 질서, 웃음소리 등 무엇이든 좋아요.', answer: '예시: “우리 반은 서로 잘 도와주고 웃음이 많아요!”' },
+                        { id: 'g2_sh_4', unit: '2학년 · 나누기', q: '올해 들어 가장 뿌듯했던 순간 1가지를 나누어 주세요!', hint: '어려운 문제를 풀었거나 친구를 도왔던 순간이에요.', answer: '예시: “어려운 줄넘기 20개를 처음으로 성공해서 뿌듯했어요.”' },
+                        { id: 'g2_sh_5', unit: '2학년 · 나누기', q: '친구에게 고마웠던 순간을 떠올리며 “고마워!”라고 전해 주세요!', hint: '눈을 맞추고 웃으며 말해 보세요.', answer: '따뜻한 감사 인사가 교실을 환하게 만들어요!' },
+                        { id: 'g2_sh_6', unit: '2학년 · 나누기', q: '우리 모둠만의 신나는 응원 구호를 만들어 다 같이 외쳐 보세요!', hint: '짧고 리듬감 있게 만들어 보아요.', answer: '예시: “으쌰으쌰! 우리는 하나! 최고다!”' },
+                        { id: 'g2_sh_7', unit: '2학년 · 나누기', q: '화가 나거나 속상할 때 마음을 편안하게 만드는 나만의 방법을 소개해 보세요!', hint: '심호흡하기, 물 마시기, 숫자 세기 등이 있어요.', answer: '예시: “눈을 감고 천천히 5까지 세며 숨을 깊게 쉬어요.”' },
+                        { id: 'g2_sh_8', unit: '2학년 · 나누기', q: '교실에서 친구를 배려하는 작은 행동 1가지를 말해 보세요!', hint: '의자 넣기, 뒷사람 위해 문 잡아 주기 등이에요.', answer: '예시: “뒤에 오는 친구를 위해 교실 문을 잠깐 잡아 줘요.”' }
+                    ]
+                },
+                3: {
+                    korean: [
+                        { id: 'g3_ko_1', unit: '3학년 · 국어(감각적 표현)', q: '‘파란 하늘에 뭉게구름이 둥실둥실’처럼 시각이나 청각을 살린 감각적 표현을 1개 만들어 보세요!', hint: '눈으로 본 색깔이나 귀로 들은 소리를 넣어 보세요.', answer: '예시: “시원한 바람이 살랑살랑 불며 나뭇잎이 사각사각 소리를 내요.”' },
+                        { id: 'g3_ko_2', unit: '3학년 · 국어(중심 문장)', q: '문단에서 글쓴이가 가장 말하고 싶은 생각을 담은 문장을 무엇이라고 할까요?', hint: '뒷받침 문장들이 이 문장을 자세히 설명해 줘요.', answer: '중심 문장' },
+                        { id: 'g3_ko_3', unit: '3학년 · 국어(높임 표현)', q: '“할머니, 밥 먹어.”를 알맞은 높임 표현으로 고쳐 말해 보세요!', hint: '‘밥’은 진지, ‘먹다’는 드시다로 바꾸어 보세요.', answer: '“할머니, 진지 드세요.”' },
+                        { id: 'g3_ko_4', unit: '3학년 · 국어(국어사전)', q: '국어사전에서 ‘구름, 기차, 가방’ 중 가장 먼저 나오는 낱말은 무엇일까요?', hint: '모음 순서(ㅏ, ㅑ, ㅓ, ㅕ, ㅗ, ㅛ, ㅜ, ㅠ, ㅡ, ㅣ)를 비교해요.', answer: '가방 (가 → 구 → 기 순서)' },
+                        { id: 'g3_ko_5', unit: '3학년 · 국어(의견과 까닭)', q: '‘학교 도서관에 만화책을 더 두자’에 대한 나의 의견과 까닭 1가지를 말해 보세요!', hint: '찬성 또는 반대를 정하고 이유를 덧붙여요.', answer: '예시: “찬성합니다. 재미있는 학습만화로 독서에 흥미가 생기기 때문입니다.”' },
+                        { id: 'g3_ko_6', unit: '3학년 · 국어(매체 자료)', q: '뉴스 영상이나 안내 포스터를 볼 때 핵심 내용을 빠르게 파악하는 방법 1가지를 말해 보세요!', hint: '제목, 큰 글씨, 자막, 사진 등을 살펴보아요.', answer: '제목과 자막, 강조된 그림·사진을 먼저 살펴보고 핵심 낱말을 찾아요.' },
+                        { id: 'g3_ko_7', unit: '3학년 · 국어(사건의 흐름)', q: '이야기를 읽고 정리할 때 꼭 들어가야 할 세 가지 흐름(처음-가운데-끝) 중 사건이 가장 크게 벌어지는 곳은 어디일까요?', hint: '이야기의 중심이 되는 부분이에요.', answer: '가운데 부분 (사건이 본격적으로 전개되고 갈등이 커져요.)' },
+                        { id: 'g3_ko_8', unit: '3학년 · 국어(마음을 전하는 글)', q: '전학 가는 친구에게 전하는 따뜻한 응원 편지 한 문장을 말해 보세요!', hint: '함께했던 추억과 응원의 마음을 담아요.', answer: '예시: “새 학교에서도 좋은 친구 많이 사귀고 늘 건강하길 응원할게!”' }
+                    ],
+                    math: [
+                        { id: 'g3_ma_1', unit: '3학년 · 수학(세 자리 수 덧셈)', q: '245 + 167 의 값을 구해 보세요!', hint: '일의 자리(5+7=12), 십의 자리(4+6+1=11) 받아올림에 주의해요.', answer: '412' },
+                        { id: 'g3_ma_2', unit: '3학년 · 수학(평면도형)', q: '선분, 반직선, 직선의 차이점을 간단히 설명해 보세요!', hint: '끝없이 늘이는 방향이 몇 쪽인지 생각해 보세요.', answer: '선분(양쪽 끝 있음), 반직선(한쪽만 끝없이), 직선(양쪽 모두 끝없이)' },
+                        { id: 'g3_ma_3', unit: '3학년 · 수학(나눗셈)', q: '사탕 24개를 4명에게 똑같이 나누어 주면 한 명이 몇 개씩 가질까요? 나눗셈 식으로 말해 보세요!', hint: '4 × □ = 24 를 떠올려 보세요.', answer: '24 ÷ 4 = 6 (한 명당 6개)' },
+                        { id: 'g3_ma_4', unit: '3학년 · 수학(곱셈)', q: '34 × 3 을 계산해 보세요!', hint: '30×3=90, 4×3=12 를 더해 보세요.', answer: '102' },
+                        { id: 'g3_ma_5', unit: '3학년 · 수학(길이와 시간)', q: '1km는 몇 m일까요? 또 1분은 몇 초일까요?', hint: 'km는 1000배, 1분은 시계 한 바퀴예요.', answer: '1km = 1000m / 1분 = 60초' },
+                        { id: 'g3_ma_6', unit: '3학년 · 수학(분수와 소수)', q: '1/10 을 소수로 나타내면 얼마일까요? 또 0.1이 7개이면 얼마일까요?', hint: '소수점을 찍어 나타내 보세요.', answer: '0.1 / 0.7' },
+                        { id: 'g3_ma_7', unit: '3학년 · 수학(원)', q: '원의 반지름이 5cm일 때, 이 원의 지름은 몇 cm일까요?', hint: '지름은 반지름의 2배예요.', answer: '10cm (5 × 2 = 10)' },
+                        { id: 'g3_ma_8', unit: '3학년 · 수학(들이와 무게)', q: '1L는 몇 mL일까요? 또 1kg은 몇 g일까요?', hint: '둘 다 1000이 들어가요.', answer: '1L = 1000mL / 1kg = 1000g' }
+                    ],
+                    social: [
+                        { id: 'g3_so_1', unit: '3학년 · 사회(우리가 사는 곳)', q: '우리 고장에서 내가 가장 좋아하는 장소 1곳과 그 이유를 소개해 보세요!', hint: '공원, 도서관, 시장, 문화재 등 어디든 좋아요.', answer: '예시: “우리 고장 공원은 산책길이 예쁘고 가족과 놀기 좋아서 좋아해요.”' },
+                        { id: 'g3_so_2', unit: '3학년 · 사회(우리가 사는 곳)', q: '우리 고장을 더 살기 좋은 곳으로 만들기 위해 어린이가 할 수 있는 일 1가지를 말해 보세요!', hint: '쓰레기 안 버리기, 공공시설 아껴 쓰기 등이에요.', answer: '예시: “길에 쓰레기를 버리지 않고, 동네 시설을 깨끗하게 사용해요.”' },
+                        { id: 'g3_so_3', unit: '3학년 · 사회(일상에서 만나는 과거)', q: '옛날 물건인 ‘다듬이돌’이나 ‘화로’를 보면 옛날 사람들의 생활 모습을 어떻게 짐작할 수 있을까요?', hint: '전기 없이 옷을 다리거나 불을 피워 난방을 했어요.', answer: '전기가 없던 시절에 손으로 직접 옷을 다리고, 숯불로 방을 따뜻하게 했음을 알 수 있어요.' },
+                        { id: 'g3_so_4', unit: '3학년 · 사회(다양한 문화)', q: '서로 다른 나라의 문화나 생활 방식을 가진 친구를 만났을 때 가져야 할 바른 태도는 무엇일까요?', hint: '다름을 틀림으로 보지 않는 마음이에요.', answer: '서로의 문화 차이를 인정하고 존중하며 편견 없이 대해요.' },
+                        { id: 'g3_so_5', unit: '3학년 · 사회(옛날과 오늘날)', q: '옛날의 세시 풍속(설날, 추석, 단오 등) 중 하나와 그날 하던 놀이나 음식을 말해 보세요!', hint: '설날 떡국·윷놀이, 추석 송편·강강술래 등이 있어요.', answer: '예시: 설날(떡국·세배·윷놀이), 추석(송편·강강술래)' },
+                        { id: 'g3_so_6', unit: '3학년 · 사회(교통수단의 변화)', q: '옛날 교통수단(가마, 말, 돛단배)과 오늘날 교통수단(KTX, 비행기)이 달라지면서 우리 생활은 어떻게 변했을까요?', hint: '이동 시간과 거리를 생각해 보세요.', answer: '먼 곳도 훨씬 빠르고 안전하며 편리하게 이동할 수 있게 되었어요.' },
+                        { id: 'g3_so_7', unit: '3학년 · 사회(통신수단의 변화)', q: '옛날에 멀리 소식을 전하던 ‘봉수’는 무엇을 이용해 신호를 보냈을까요?', hint: '낮과 밤에 다르게 사용했어요.', answer: '낮에는 연기, 밤에는 횃불을 이용해 소식을 전했어요.' },
+                        { id: 'g3_so_8', unit: '3학년 · 사회(사회 변화)', q: '오늘날 스마트폰·키오스크 같은 디지털 기기가 많아지면서 편리해진 점 1가지를 말해 보세요!', hint: '정보 검색, 영상 통화, 빠른 주문 등이 있어요.', answer: '예시: 멀리 있는 가족과 얼굴을 보며 바로 통화하고 정보를 쉽게 찾을 수 있어요.' }
+                    ],
+                    science: [
+                        { id: 'g3_sc_1', unit: '3학년 · 과학(힘과 우리 생활)', q: '시소에서 무거운 사람과 가벼운 사람이 수평을 잡으려면 무거운 사람은 받침점에 어떻게 앉아야 할까요?', hint: '받침점에 가까이 갈까요, 멀리 갈까요?', answer: '받침점에 더 가까이 앉아야 수평을 잡을 수 있어요.' },
+                        { id: 'g3_sc_2', unit: '3학년 · 과학(동물의 생활)', q: '물속에 사는 물고기가 물에서 잘 헤엄치기 위해 가진 신체 특징 2가지를 말해 보세요!', hint: '지느러미, 유선형 몸, 아가미 등을 떠올려 보세요.', answer: '지느러미가 있고, 몸이 유선형이며, 아가미로 숨을 쉬어요.' },
+                        { id: 'g3_sc_3', unit: '3학년 · 과학(식물의 생활)', q: '식물의 잎을 분류할 때 사용할 수 있는 기준 2가지를 말해 보세요!', hint: '잎의 끝 모양, 가장자리(톱니), 잎맥 등을 살펴보아요.', answer: '예시: 잎 가장자리에 톱니가 있는지, 잎맥이 나란한지 그물 모양인지 등' },
+                        { id: 'g3_sc_4', unit: '3학년 · 과학(생물의 한살이)', q: '배추흰나비의 한살이 4단계를 순서대로 말해 보세요!', hint: '알에서 시작해 날개가 생기기까지예요.', answer: '알 → 애벌레 → 번데기 → 어른벌레(나비)' },
+                        { id: 'g3_sc_5', unit: '3학년 · 과학(물체와 물질)', q: '고체와 액체의 가장 큰 차이점 1가지를 말해 보세요!', hint: '담는 그릇에 따라 모양이 변하는지 생각해 보세요.', answer: '고체는 모양이 일정하지만, 액체는 담는 그릇에 따라 모양이 변하고 흘러요.' },
+                        { id: 'g3_sc_6', unit: '3학년 · 과학(지구와 바다)', q: '지구 표면에서 육지와 바다 중 어느 쪽이 더 넓을까요? 대략 몇 퍼센트일까요?', hint: '지구가 ‘푸른 별’이라고 불리는 이유를 생각해 보세요.', answer: '바다가 훨씬 넓어요. (바다 약 70%, 육지 약 30%)' },
+                        { id: 'g3_sc_7', unit: '3학년 · 과학(소리의 성질)', q: '북을 세게 칠 때와 약하게 칠 때, 소리는 어떻게 달라질까요?', hint: '소리의 ‘세기’와 떨림(진동)을 생각해 보세요.', answer: '세게 치면 북 가죽이 크게 떨려 큰 소리가 나고, 약하게 치면 작은 소리가 나요.' },
+                        { id: 'g3_sc_8', unit: '3학년 · 과학(감염병과 건강)', q: '감염병을 예방하기 위해 일상에서 꼭 실천해야 할 건강 수칙 2가지를 말해 보세요!', hint: '손 씻기, 기침 예절, 환기 등을 떠올려 보세요.', answer: '비누로 30초 이상 흐르는 물에 손 씻기, 기침할 때 옷소매로 가리기 등' }
+                    ],
+                    english: [
+                        { id: 'g3_en_1', unit: '3학년 · 영어(인사와 이름)', q: '영어로 인사하고 “내 이름은 ~야”라고 자기소개를 해 보세요!', hint: 'Hello! My name is ~. 또는 I’m ~.', answer: '예시: “Hello! My name is Minji.”' },
+                        { id: 'g3_en_2', unit: '3학년 · 영어(기분 표현)', q: '“How are you?”라고 물었을 때 영어로 기분을 대답해 보세요!', hint: 'I’m happy / good / great / tired 등', answer: '예시: “I’m happy!” 또는 “I’m great, thank you!”' },
+                        { id: 'g3_en_3', unit: '3학년 · 영어(물건 묻기)', q: '연필이나 책을 가리키며 영어로 “이것은 무엇이니?” 묻고 답해 보세요!', hint: 'What’s this? / It’s a ~.', answer: '“What’s this?” — “It’s a pencil (book).”' },
+                        { id: 'g3_en_4', unit: '3학년 · 영어(숫자 1~10)', q: '숫자 1부터 10까지 영어로 또박또박 세어 보세요!', hint: 'One, two, three…', answer: 'One, two, three, four, five, six, seven, eight, nine, ten!' },
+                        { id: 'g3_en_5', unit: '3학년 · 영어(좋아하는 것)', q: '내가 좋아하는 색깔이나 과일 1가지를 영어로 말해 보세요!', hint: 'I like + (색깔/과일)!', answer: '예시: “I like apples.” / “I like blue.”' },
+                        { id: 'g3_en_6', unit: '3학년 · 영어(정중한 요청)', q: '“창문을 열어 주세요”를 영어로 정중하게 말해 보세요!', hint: 'Open the window, ~.', answer: '“Open the window, please.”' },
+                        { id: 'g3_en_7', unit: '3학년 · 영어(소유 묻기)', q: '짝꿍에게 영어로 “연필 가지고 있니?”라고 묻고 답해 보세요!', hint: 'Do you have a ~?', answer: '“Do you have a pencil?” — “Yes, I do. / No, I don’t.”' },
+                        { id: 'g3_en_8', unit: '3학년 · 영어(동물 이름)', q: '영어로 동물 이름 3가지를 말하고 그중 한 동물의 흉내를 내 보세요!', hint: 'dog, cat, lion, elephant, rabbit, monkey 등', answer: '예시: dog, cat, rabbit!' }
+                    ],
+                    sharing: [
+                        { id: 'g3_sh_1', unit: '3학년 · 나누기', q: '이번 주에 친구에게 가장 고마웠던 순간을 말해 보세요!', hint: '작은 배려나 함께 웃었던 기억을 떠올려 보세요.', answer: '예시: “준비물을 깜빡했을 때 기꺼이 나눠 줘서 고마웠어!”' },
+                        { id: 'g3_sh_2', unit: '3학년 · 나누기', q: '우리 반에서 꼭 지켜졌으면 하는 약속 1가지를 제안해 보세요!', hint: '모두가 편하고 즐거운 교실을 떠올려 보세요.', answer: '예시: “친구가 발표할 때 끝까지 귀 기울여 들어요.”' },
+                        { id: 'g3_sh_3', unit: '3학년 · 나누기', q: '칭찬 릴레이! 오른쪽 친구에게 진심이 담긴 칭찬 한마디를 건네 보세요!', hint: '성실함, 배려심, 밝은 에너지 등을 칭찬해요.', answer: '예시: “너는 항상 긍정적으로 말해 줘서 힘이 나!”' },
+                        { id: 'g3_sh_4', unit: '3학년 · 나누기', q: '화가 나거나 짜증이 날 때 마음을 가라앉히는 나만의 비법을 공유해 보세요!', hint: '심호흡, 잠깐 쉬기, 좋아하는 것 떠올리기 등', answer: '예시: “물 한 잔 마시고 깊게 숨을 3번 쉬어요.”' },
+                        { id: 'g3_sh_5', unit: '3학년 · 나누기', q: '모둠 활동을 할 때 내가 가장 자신 있는 역할은 무엇인가요?', hint: '이끌기, 기록하기, 발표하기, 아이디어 내기, 정리하기 등', answer: '예시: “친구들 의견을 잘 듣고 깔끔하게 정리하는 역할에 자신 있어요.”' },
+                        { id: 'g3_sh_6', unit: '3학년 · 나누기', q: '오늘 하루 중 가장 기대되는 시간이나 일은 무엇인가요?', hint: '점심시간, 체육시간, 방과 후 활동 등', answer: '예시: “체육 시간에 친구들과 피구할 시간이 기대돼요!”' },
+                        { id: 'g3_sh_7', unit: '3학년 · 나누기', q: '친구가 실수했을 때 기분 상하지 않게 따뜻하게 말해 주는 표현을 연습해 보세요!', hint: '“괜찮아!”로 시작해 보세요.', answer: '예시: “괜찮아, 누구나 실수할 수 있어. 다시 같이 해 보자!”' },
+                        { id: 'g3_sh_8', unit: '3학년 · 나누기', q: '우리 모둠 친구들에게 힘찬 응원 한마디를 보내 주세요!', hint: '밝은 목소리로 응원해요.', answer: '예시: “우리 모둠 끝까지 협동해서 즐겁게 해 보자!”' }
+                    ]
+                },
+                4: {
+                    korean: [
+                        { id: 'g4_ko_1', unit: '4학년 · 국어(이야기의 구성)', q: '이야기를 이루는 세 가지 핵심 요소(누가, 무슨 일이, 언제·어디서)를 무엇이라고 부를까요?', hint: 'ㅇㅁ, ㅅㄱ, ㅂㄱ', answer: '인물, 사건, 배경' },
+                        { id: 'g4_ko_2', unit: '4학년 · 국어(사실과 의견)', q: '“오늘 기온은 20도이다.”와 “오늘 날씨가 산책하기에 딱 좋다.” 중 ‘사실’과 ‘의견’을 구별해 보세요!', hint: '실제로 확인할 수 있는 것과 개인의 생각이에요.', answer: '‘기온은 20도이다’는 사실 / ‘산책하기에 딱 좋다’는 의견' },
+                        { id: 'g4_ko_3', unit: '4학년 · 국어(제안하는 글)', q: '교실의 문제 상황(예: 쓰레기 분리배출)을 해결하기 위한 제안 1가지를 말해 보세요!', hint: '문제 상황 → 해결 방법 → 기대 효과 순으로 말해요.', answer: '예시: “분리배출함 위에 그림 안내판을 붙이면 더 정확히 버릴 수 있어요.”' },
+                        { id: 'g4_ko_4', unit: '4학년 · 국어(학급 회의)', q: '학급 회의에서 여러 의견이 부딪힐 때 민주적으로 해결하는 방법을 말해 보세요!', hint: '충분한 토의와 다수결·타협을 떠올려 보세요.', answer: '서로의 의견과 까닭을 충분히 들은 뒤 타협하거나 다수결로 정하고 결과에 승복해요.' },
+                        { id: 'g4_ko_5', unit: '4학년 · 국어(매체 정보 확인)', q: '인터넷에서 찾은 정보가 믿을 수 있는지 확인하는 방법 2가지를 말해 보세요!', hint: '출처, 작성 날짜, 다른 자료와 비교하기!', answer: '믿을 만한 출처인지, 최신 날짜인지, 다른 뉴스·책과 내용이 일치하는지 확인해요.' },
+                        { id: 'g4_ko_6', unit: '4학년 · 국어(이어 주는 말)', q: '“비가 많이 왔다. (   ) 소풍이 취소되었다.” 빈칸에 알맞은 이어 주는 말은 무엇일까요?', hint: '앞 내용이 원인이 되고 뒤 내용이 결과예요.', answer: '그래서 / 따라서 / 그러므로' },
+                        { id: 'g4_ko_7', unit: '4학년 · 국어(낱말 뜻 추론)', q: '“어두운 방에 촛불을 켜니 방 안이 금세 환해졌다.”에서 ‘환하다’의 뜻을 문맥으로 설명해 보세요!', hint: '‘어두운’의 반대 느낌을 떠올려 보세요.', answer: '어둡지 않고 매우 밝다는 뜻이에요.' },
+                        { id: 'g4_ko_8', unit: '4학년 · 국어(발표하기)', q: '친구들 앞에서 발표할 때 듣는 사람이 잘 이해하도록 돕는 비언어적 표현 2가지를 말해 보세요!', hint: '목소리 크기, 시선, 손짓, 표정 등이에요.', answer: '적당한 목소리 크기와 속도, 청중과 눈 맞추기, 알맞은 손짓과 표정' }
+                    ],
+                    math: [
+                        { id: 'g4_ma_1', unit: '4학년 · 수학(큰 수)', q: '10000이 35개이면 얼마일까요? 수로 읽고 말해 보세요!', hint: '10000 = 1만이에요.', answer: '350000 (삼십오만)' },
+                        { id: 'g4_ma_2', unit: '4학년 · 수학(각도)', q: '삼각형의 세 각의 크기의 합은 몇 도일까요? 또 직각보다 크고 180°보다 작은 각을 무엇이라 할까요?', hint: '예각·직각·둔각 중 하나예요.', answer: '삼각형 세 각의 합은 180° / 둔각' },
+                        { id: 'g4_ma_3', unit: '4학년 · 수학(곱셈과 나눗셈)', q: '120 × 30 과 480 ÷ 60 의 값을 암산으로 구해 보세요!', hint: '0의 개수를 잘 살펴보세요.', answer: '120 × 30 = 3600 / 480 ÷ 60 = 8' },
+                        { id: 'g4_ma_4', unit: '4학년 · 수학(평면도형의 이동)', q: '도형을 시계 방향으로 90° 돌리기와 반시계 방향으로 270° 돌리기의 결과는 같을까요, 다를까요?', hint: '90° + 270° = 360° (한 바퀴)예요.', answer: '같습니다! (둘 다 같은 위치가 돼요.)' },
+                        { id: 'g4_ma_5', unit: '4학년 · 수학(꺾은선그래프)', q: '하루 동안의 기온 변화나 식물의 키 변화를 나타낼 때 막대그래프보다 꺾은선그래프가 좋은 이유는 무엇일까요?', hint: '시간에 따른 흐름을 생각해 보세요.', answer: '시간에 따라 양이 어떻게 변하는지(증가·감소 추이) 한눈에 알아보기 쉬워요.' },
+                        { id: 'g4_ma_6', unit: '4학년 · 수학(분수의 덧셈·뺄셈)', q: '5/7 + 4/7 를 대분수로 나타내면 얼마일까요?', hint: '분자끼리 먼저 더한 뒤 7/7 = 1로 바꾸어요.', answer: '1과 2/7 (9/7 = 1과 2/7)' },
+                        { id: 'g4_ma_7', unit: '4학년 · 수학(삼각형·사각형)', q: '두 변의 길이가 같은 삼각형과, 마주 보는 두 쌍의 변이 서로 평행한 사각형을 각각 무엇이라 할까요?', hint: '이등변○○○, 평행○○○', answer: '이등변삼각형, 평행사변형' },
+                        { id: 'g4_ma_8', unit: '4학년 · 수학(소수의 덧셈·뺄셈)', q: '1.45 + 0.35 와 2.5 - 0.8 의 값을 구해 보세요!', hint: '소수점의 자리를 맞추어 계산해요.', answer: '1.45 + 0.35 = 1.8 / 2.5 - 0.8 = 1.7' }
+                    ],
+                    social: [
+                        { id: 'g4_so_1', unit: '4학년 · 사회(지도로 만나는 지역)', q: '지도를 읽을 때 꼭 필요한 요소 4가지 중 2가지 이상을 말해 보세요!', hint: '방향, 줄인 비율, 약속된 그림과 설명!', answer: '방위표, 기호, 범례, 축척' },
+                        { id: 'g4_so_2', unit: '4학년 · 사회(국가유산)', q: '건물·탑처럼 형태가 있는 국가유산과 판소리·탈춤처럼 형태가 없는 국가유산을 각각 무엇이라 부를까요?', hint: '유형 / 무형', answer: '유형 국가유산, 무형 국가유산' },
+                        { id: 'g4_so_3', unit: '4학년 · 사회(경제활동과 교류)', q: '용돈은 정해져 있는데 사고 싶은 물건이 많을 때, 합리적으로 선택하기 위해 고려할 점 2가지를 말해 보세요!', hint: '가격, 필요성, 품질 등을 생각해 보세요.', answer: '정말 필요한 물건인지, 가격과 품질이 적당한지 비교해 선택해요.' },
+                        { id: 'g4_so_4', unit: '4학년 · 사회(경제활동과 교류)', q: '도시와 촌락(농촌·어촌)이 서로 물건과 일손을 주고받는 이유를 설명해 보세요!', hint: '서로 생산하는 물건과 시설이 다르기 때문이에요.', answer: '각 지역에서 잘 생산되는 농수산물과 공산품·서비스가 달라 서로 도움을 주고받아요.' },
+                        { id: 'g4_so_5', unit: '4학년 · 사회(민주주의와 자치)', q: '우리 학교의 문제를 학생들이 스스로 의논해 해결하는 활동을 무엇이라고 할까요?', hint: 'ㅎㄱ ㅈㅊ (학생회, 학급 회의 등)', answer: '학교 자치 (학생 자치)' },
+                        { id: 'g4_so_6', unit: '4학년 · 사회(민주주의와 자치)', q: '우리 지역의 불편한 점(예: 위험한 횡단보도)을 해결하기 위해 주민들이 참여할 수 있는 방법 1가지를 말해 보세요!', hint: '주민 회의, 청원, 시청 누리집 건의, 서명 운동 등', answer: '예시: 주민 회의 참여, 구청·시청 누리집 민원 제안, 서명 운동 등' },
+                        { id: 'g4_so_7', unit: '4학년 · 사회(다양한 환경과 삶)', q: '산·강·바다 같은 ‘자연환경’과 도로·아파트·다리 같은 ‘인문환경’의 차이점을 말해 보세요!', hint: '자연 그대로 생긴 것 vs 사람이 만든 것', answer: '자연환경은 자연적으로 이루어진 환경, 인문환경은 사람이 필요에 의해 만든 환경이에요.' },
+                        { id: 'g4_so_8', unit: '4학년 · 사회(다양한 환경과 삶)', q: '인구가 많이 모여 사는 도시 지역의 특징 2가지를 말해 보세요!', hint: '교통, 건물, 일자리, 문화시설 등을 떠올려 보세요.', answer: '교통이 발달하고, 높은 건물이 많으며, 다양한 일자리와 편의시설이 모여 있어요.' }
+                    ],
+                    science: [
+                        { id: 'g4_sc_1', unit: '4학년 · 과학(자석의 이용)', q: '막대자석의 N극과 N극을 가까이 대면 어떻게 될까요? N극과 S극을 가까이 대면 어떻게 될까요?', hint: '같은 극 vs 다른 극!', answer: '같은 극(N-N)은 서로 밀어내고(척력), 다른 극(N-S)은 서로 끌어당겨요(인력).' },
+                        { id: 'g4_sc_2', unit: '4학년 · 과학(물의 상태 변화)', q: '물이 얼어 얼음이 될 때, ‘부피’와 ‘무게’는 각각 어떻게 변할까요?', hint: '냉동실에 물병을 가득 채워 얼리면 어떻게 될까요?', answer: '부피는 늘어나고, 무게는 변하지 않아요.' },
+                        { id: 'g4_sc_3', unit: '4학년 · 과학(물의 상태 변화)', q: '차가운 얼음물이 담긴 컵 바깥쪽에 물방울이 맺히는 현상을 무엇이라고 할까요?', hint: '공기 중의 수증기가 식어서 물로 변하는 현상이에요.', answer: '응결 (수증기가 차가운 표면에 닿아 물방울로 변해요.)' },
+                        { id: 'g4_sc_4', unit: '4학년 · 과학(기체의 성질)', q: '찌그러진 탁구공을 따뜻한 물에 넣으면 다시 펴지는 이유는 무엇일까요?', hint: '온도가 높아지면 공기의 부피가 어떻게 될까요?', answer: '탁구공 속 공기가 따뜻해지면서 부피가 커지기(팽창하기) 때문이에요.' },
+                        { id: 'g4_sc_5', unit: '4학년 · 과학(밤하늘 관찰)', q: '여러 날 동안 같은 시각에 달을 관찰하면 달의 모양이 어떻게 변할까요? 2가지 이상 이름을 말해 보세요!', hint: '초승달, 상현달, 보름달, 하현달, 그믐달', answer: '초승달 → 상현달 → 보름달 → 하현달 → 그믐달 순으로 변해요.' },
+                        { id: 'g4_sc_6', unit: '4학년 · 과학(생물과 환경)', q: '생태계의 생물 요소인 생산자, 소비자, 분해자의 예시를 각각 1가지씩 말해 보세요!', hint: '식물, 동물, 곰팡이·세균을 연결해 보세요.', answer: '생산자(식물), 소비자(동물), 분해자(곰팡이·버섯·세균)' },
+                        { id: 'g4_sc_7', unit: '4학년 · 과학(기후변화와 대응)', q: '지구온난화와 기후위기를 막기 위해 우리가 실천할 수 있는 탄소중립 행동 2가지를 말해 보세요!', hint: '전기 절약, 대중교통, 다회용기 사용 등', answer: '안 쓰는 플러그 뽑기, 텀블러·장바구니 사용하기, 가까운 거리 걸어 다니기 등' },
+                        { id: 'g4_sc_8', unit: '4학년 · 과학(균류·원생생물·세균)', q: '곰팡이, 버섯, 효모 같은 작은 생물들이 우리 생활에 이롭게 이용되는 예시 1가지를 말해 보세요!', hint: '빵, 김치, 요구르트, 된장 등을 떠올려 보세요.', answer: '예시: 효모로 빵을 부풀리고, 젖산균으로 김치와 요구르트를 만들어요.' }
+                    ],
+                    english: [
+                        { id: 'g4_en_1', unit: '4학년 · 영어(시각 묻고 답하기)', q: '영어로 “지금 몇 시니?”라고 묻고, “3시 30분이야”라고 답해 보세요!', hint: 'What time is it? / It’s ~.', answer: '“What time is it?” — “It’s three thirty (3:30).”' },
+                        { id: 'g4_en_2', unit: '4학년 · 영어(요일 묻기)', q: '영어로 오늘이 무슨 요일인지 묻고 답해 보세요!', hint: 'What day is it today? / It’s ~.', answer: '“What day is it today?” — “It’s Monday / Tuesday / ...”' },
+                        { id: 'g4_en_3', unit: '4학년 · 영어(가격 묻기)', q: '가게에서 물건 가격을 물을 때 쓰는 영어 표현은 무엇일까요?', hint: 'How ~ is this?', answer: '“How much is this?”' },
+                        { id: 'g4_en_4', unit: '4학년 · 영어(위치 표현)', q: '전치사 in, on, under 중 하나를 넣어 “책이 책상 위에 있어”를 영어로 말해 보세요!', hint: 'The book is ~ the desk.', answer: '“The book is on the desk.”' },
+                        { id: 'g4_en_5', unit: '4학년 · 영어(할 수 있는 일)', q: '“수영할 수 있니?”라고 영어로 묻고, “응, 할 수 있어!”라고 답해 보세요!', hint: 'Can you ~? / Yes, I can.', answer: '“Can you swim?” — “Yes, I can.”' },
+                        { id: 'g4_en_6', unit: '4학년 · 영어(제안하기)', q: '친구에게 영어로 “우리 같이 축구하자!”라고 제안해 보세요!', hint: 'Let’s ~!', answer: '“Let’s play soccer!”' },
+                        { id: 'g4_en_7', unit: '4학년 · 영어(날씨 표현)', q: '오늘 날씨를 영어로 표현해 보세요! (맑음, 흐림, 비, 눈 중 선택)', hint: 'It’s sunny / cloudy / rainy / snowy.', answer: '예시: “It’s sunny today!”' },
+                        { id: 'g4_en_8', unit: '4학년 · 영어(가족·직업)', q: '가족 중 한 분을 영어로 소개해 보세요! (예: 이분은 우리 엄마야)', hint: 'This is my ~. She/He is a ~.', answer: '예시: “This is my mom. She is a teacher.”' }
+                    ],
+                    sharing: [
+                        { id: 'g4_sh_1', unit: '4학년 · 나누기', q: '나와 다른 의견을 말한 친구에게 존중하는 마음을 담아 대답하는 말을 연습해 보세요!', hint: '“네 생각도 좋은데…”처럼 시작해요.', answer: '예시: “네 의견도 정말 좋은 생각이야! 내 생각도 한번 들어 줄래?”' },
+                        { id: 'g4_sh_2', unit: '4학년 · 나누기', q: '스마트폰이나 태블릿을 사용할 때 꼭 지켜야 할 디지털 예절 1가지를 말해 보세요!', hint: '허락 없이 사진 찍지 않기, 악플 달지 않기 등', answer: '예시: “친구 사진은 꼭 허락을 받고 찍고, 온라인에서도 고운 말을 써요.”' },
+                        { id: 'g4_sh_3', unit: '4학년 · 나누기', q: '우리 모둠이 협동해서 좋은 결과를 내기 위한 다짐 1가지를 외쳐 보세요!', hint: '서로 돕기, 역할 나누기 등', answer: '예시: “서로 양보하고 끝까지 함께 해결하자!”' },
+                        { id: 'g4_sh_4', unit: '4학년 · 나누기', q: '지치거나 힘들어하는 친구에게 힘이 되는 따뜻한 응원 한마디를 전해 주세요!', hint: '격려와 믿음을 담아 말해 보세요.', answer: '예시: “지금도 충분히 잘하고 있어! 조금만 힘내, 내가 응원할게!”' },
+                        { id: 'g4_sh_5', unit: '4학년 · 나누기', q: '최근 수업 시간에 배운 내용 중 가장 신기하거나 재미있었던 것을 소개해 보세요!', hint: '과학 실험, 사회 탐구, 수학 원리 등 무엇이든 좋아요.', answer: '예시: “자석의 같은 극끼리 밀어내는 실험이 정말 신기했어요!”' },
+                        { id: 'g4_sh_6', unit: '4학년 · 나누기', q: '요즘 가장 감사한 사람 1명과 그 이유를 떠올려 말해 보세요!', hint: '가족, 친구, 선생님 등 누구나 좋아요.', answer: '예시: “매일 맛있는 점심을 만들어 주시는 급식실 선생님께 감사해요.”' },
+                        { id: 'g4_sh_7', unit: '4학년 · 나누기', q: '우리 모둠 친구 중 한 명의 ‘숨은 강점’을 찾아 칭찬해 주세요!', hint: '평소 조용히 잘하는 일이나 배려하는 모습을 찾아보세요.', answer: '예시: “항상 주변을 깔끔하게 정리해 주는 꼼꼼함이 정말 멋져!”' },
+                        { id: 'g4_sh_8', unit: '4학년 · 나누기', q: '친구와 오해나 갈등이 생겼을 때 평화롭게 푸는 나만의 방법을 말해 보세요!', hint: '대화하기, 입장 바꿔 생각하기, 먼저 사과하기', answer: '예시: “서로 화가 가라앉은 뒤에 진심을 담아 대화하고 오해를 풀어요.”' }
+                    ]
+                },
+                5: {
+                    korean: [
+                        { id: 'g5_ko_1', unit: '5학년 · 국어(공감하며 듣기)', q: '상대방의 고민을 들을 때 ‘공감하며 듣는 대화’의 방법 2가지를 말해 보세요!', hint: '상대방의 감정을 말로 짚어 주고, 섣불리 판단하지 않아요.', answer: '상대방의 말을 요약해 되물어 주고, 감정을 인정하며 끝까지 경청해요.' },
+                        { id: 'g5_ko_2', unit: '5학년 · 국어(설명하는 글)', q: '설명하는 글에서 두 대상의 공통점과 차이점을 밝히는 설명 방법을 무엇이라 할까요?', hint: 'ㅂㄱ와 ㄷㅈ', answer: '비교(공통점)와 대조(차이점)' },
+                        { id: 'g5_ko_3', unit: '5학년 · 국어(낱말의 짜임)', q: '‘손수건’과 ‘풋사과’는 각각 합성어와 파생어 중 어느 것일까요?', hint: '어근+어근은 합성어, 접사+어근은 파생어예요.', answer: '손수건(손+수건: 합성어), 풋사과(풋-+사과: 파생어)' },
+                        { id: 'g5_ko_4', unit: '5학년 · 국어(문장 성분의 호응)', q: '“나는 어제 도서관에 갈 것이다.”에서 어색한 부분을 찾아 바르게 고쳐 보세요!', hint: '시간 표현 ‘어제’와 서술어의 호응을 살펴보세요.', answer: '“나는 어제 도서관에 갔다.” (또는 “내일 갈 것이다.”)' },
+                        { id: 'g5_ko_5', unit: '5학년 · 국어(매체 비판적 읽기)', q: 'SNS 영상이나 광고를 볼 때 비판적으로 살펴봐야 할 점 1가지를 말해 보세요!', hint: '과장된 표현, 숨겨진 광고 의도 등을 살펴보아요.', answer: '사실과 과장된 표현을 구별하고, 제작자의 의도(홍보·설득 등)를 파악해요.' },
+                        { id: 'g5_ko_6', unit: '5학년 · 국어(주장과 근거)', q: '주장을 뒷받침하는 ‘타당한 근거’가 갖추어야 할 조건 1가지를 말해 보세요!', hint: '주장과 관련이 깊고, 믿을 수 있는 사실·자료여야 해요.', answer: '주장과 관련성이 높고, 객관적인 사실이나 신뢰할 수 있는 자료에 바탕을 두어야 해요.' },
+                        { id: 'g5_ko_7', unit: '5학년 · 국어(토론하기)', q: '‘초등학생의 스마트폰 사용을 제한해야 한다’는 논제에 대해 찬성 또는 반대 근거 1가지를 말해 보세요!', hint: '학습 집중력·건강 vs 안전 연락·정보 활용', answer: '예시: 찬성(수면·집중력 보호) / 반대(비상 연락 및 학습 도구 활용)' },
+                        { id: 'g5_ko_8', unit: '5학년 · 국어(독서와 삶)', q: '최근 읽은 책에서 인상 깊었던 인물이나 장면을 내 경험과 연결해 2문장으로 말해 보세요!', hint: '“나도 ~했던 적이 있어서 공감되었다.”처럼 말해요.', answer: '예시: “주인공이 포기하지 않고 도전하는 모습이 내가 수영을 배울 때와 닮아 인상 깊었어요.”' }
+                    ],
+                    math: [
+                        { id: 'g5_ma_1', unit: '5학년 · 수학(자연수의 혼합 계산)', q: '12 + (8 - 3) × 4 의 값을 계산해 보세요!', hint: '괄호 → 곱셈 → 덧셈 순서로 계산해요.', answer: '32 (8-3=5, 5×4=20, 12+20=32)' },
+                        { id: 'g5_ma_2', unit: '5학년 · 수학(약수와 배수)', q: '12와 18의 최대공약수와 최소공배수는 각각 얼마일까요?', hint: '공통으로 나누어떨어지는 가장 큰 수와 공통 배수 중 가장 작은 수!', answer: '최대공약수: 6 / 최소공배수: 36' },
+                        { id: 'g5_ma_3', unit: '5학년 · 수학(규칙과 대응)', q: '자전거 1대에 바퀴가 2개씩 있다면, 자전거 수(□)와 바퀴 수(△)의 대응 관계를 식으로 나타내 보세요!', hint: '□ × 2 = △', answer: '△ = □ × 2 (또는 □ = △ ÷ 2)' },
+                        { id: 'g5_ma_4', unit: '5학년 · 수학(약분과 통분)', q: '12/18 을 기약분수로 나타내면 얼마일까요?', hint: '분모와 분자를 최대공약수 6으로 나누어 보세요.', answer: '2/3' },
+                        { id: 'g5_ma_5', unit: '5학년 · 수학(분수의 덧셈·뺄셈)', q: '1/2 + 1/3 의 값을 통분하여 구해 보세요!', hint: '분모를 6으로 통분해 보세요.', answer: '5/6 (3/6 + 2/6 = 5/6)' },
+                        { id: 'g5_ma_6', unit: '5학년 · 수학(다각형의 넓이)', q: '밑변이 8cm, 높이가 5cm인 삼각형의 넓이는 몇 cm²일까요?', hint: '밑변 × 높이 ÷ 2', answer: '20cm² (8 × 5 ÷ 2 = 20)' },
+                        { id: 'g5_ma_7', unit: '5학년 · 수학(수의 범위와 어림)', q: '‘15 이상 20 미만’인 자연수를 모두 말해 보세요!', hint: '이상은 포함, 미만은 포함하지 않아요.', answer: '15, 16, 17, 18, 19' },
+                        { id: 'g5_ma_8', unit: '5학년 · 수학(합동·대칭·평균)', q: '점수 80, 90, 100의 평균은 얼마일까요? 또 반으로 접었을 때 완전히 겹치는 도형을 무엇이라 할까요?', hint: '모두 더해 개수로 나누기 / 선○○도형', answer: '평균: 90 / 선대칭도형' }
+                    ],
+                    social: [
+                        { id: 'g5_so_1', unit: '5학년 · 사회(우리나라 국토)', q: '우리나라 지형은 동쪽이 높고 서쪽이 낮은 특징이 있습니다. 이를 네 글자로 무엇이라 할까요?', hint: 'ㄷㄱㅅㅈ (동쪽 고, 서쪽 저)', answer: '동고서저 (東高西低)' },
+                        { id: 'g5_so_2', unit: '5학년 · 사회(독도)', q: '우리나라 가장 동쪽에 있는 섬 ‘독도’가 소중한 이유 1가지를 말해 보세요!', hint: '영토·어장·해저 자원·역사적 가치 등을 떠올려 보세요.', answer: '우리나라의 소중한 영토이며, 풍부한 수산·해저 자원과 생태적·역사적 가치가 커요.' },
+                        { id: 'g5_so_3', unit: '5학년 · 사회(기후와 인구)', q: '우리나라 인구가 수도권(서울·경기·인천)에 많이 모여 사는 이유 1가지를 말해 보세요!', hint: '일자리, 교통, 교육·문화 시설 등을 떠올려 보세요.', answer: '일자리와 교통, 교육·의료·문화 시설이 잘 갖추어져 있기 때문이에요.' },
+                        { id: 'g5_so_4', unit: '5학년 · 사회(법과 인권)', q: '우리나라의 가장 기본이 되는 최고 법으로, 국민의 인권을 보장하는 법은 무엇일까요?', hint: 'ㅎㅂ (제헌절에 기념하는 법)', answer: '헌법' },
+                        { id: 'g5_so_5', unit: '5학년 · 사회(선사·고조선)', q: '구석기 시대의 ‘뗀석기’와 신석기 시대의 ‘간석기·빗살무늬 토기’ 중 농사를 짓고 정착 생활을 시작한 시대는 언제일까요?', hint: '토기에 곡식을 저장했어요.', answer: '신석기 시대' },
+                        { id: 'g5_so_6', unit: '5학년 · 사회(삼국·고려)', q: '고려 시대에 만들어진 대표적인 문화유산 2가지를 말해 보세요!', hint: '푸른 빛깔 도자기, 세계 최초 금속활자, 목판 대장경!', answer: '예시: 고려청자, 팔만대장경, 직지심체요절 등' },
+                        { id: 'g5_so_7', unit: '5학년 · 사회(조선 시대)', q: '세종대왕이 백성들이 쉽게 글을 읽고 쓸 수 있도록 창제한 문자의 원래 이름은 무엇일까요?', hint: '백성을 가르치는 바른 소리!', answer: '훈민정음 (한글)' },
+                        { id: 'g5_so_8', unit: '5학년 · 사회(조선 후기·개항기)', q: '조선 후기 실학자들이 강조한 실용적인 학문이나, 개항기 때 들어온 근대 문물 1가지를 말해 보세요!', hint: '거중기, 전차, 우편, 철도, 전신 등', answer: '예시: 정약용의 거중기 / 근대 문물(철도, 전차, 우편, 전기 등)' }
+                    ],
+                    science: [
+                        { id: 'g5_sc_1', unit: '5학년 · 과학(지층과 화석)', q: '진흙, 모래, 자갈 등이 쌓여 굳어진 암석을 통틀어 무엇이라 할까요? 또 화석이 만들어지려면 어떤 조건이 필요할까요?', hint: 'ㅌㅈㅇ / 빨리 묻혀야 해요.', answer: '퇴적암 / 생물의 단단한 부분이 빠르게 퇴적물에 묻혀야 해요.' },
+                        { id: 'g5_sc_2', unit: '5학년 · 과학(빛의 성질)', q: '물속에 꽂은 빨대가 꺾여 보이는 현상은 빛의 어떤 성질 때문일까요?', hint: '직진, 반사, 굴절 중 하나예요.', answer: '빛의 굴절 (공기와 물의 경계에서 빛이 꺾여요.)' },
+                        { id: 'g5_sc_3', unit: '5학년 · 과학(용해와 용액)', q: '소금물에서 물은 ‘용매’, 소금은 ‘용질’입니다. 소금을 더 많이 녹이려면 물의 온도를 어떻게 해야 할까요?', hint: '따뜻한 물 vs 차가운 물', answer: '물의 온도를 높여요(따뜻하게 해요).' },
+                        { id: 'g5_sc_4', unit: '5학년 · 과학(우리 몸의 구조)', q: '우리 몸에서 음식물을 분해해 영양소를 흡수하는 기관과, 온몸으로 혈액을 보내는 기관을 각각 말해 보세요!', hint: '소화 기관과 순환 기관의 대표예요.', answer: '소화 기관(위·작은창자 등) / 순환 기관(심장)' },
+                        { id: 'g5_sc_5', unit: '5학년 · 과학(혼합물의 분리)', q: '철가루와 모래가 섞여 있을 때 가장 쉽게 분리하는 방법은 무엇일까요?', hint: '철만 끌어당기는 도구를 사용해 보세요.', answer: '자석을 가까이 대어 철가루만 끌어당겨 분리해요.' },
+                        { id: 'g5_sc_6', unit: '5학년 · 과학(날씨와 생활)', q: '낮에 바닷가에서 바다 쪽에서 육지 쪽으로 시원한 바람(해풍)이 부는 이유를 간단히 말해 보세요!', hint: '낮에는 육지가 바다보다 더 빨리 데워져요.', answer: '육지가 빨리 데워져 공기가 올라가고(저기압), 바다의 차가운 공기(고기압)가 육지로 이동하기 때문이에요.' },
+                        { id: 'g5_sc_7', unit: '5학년 · 과학(열과 우리 생활)', q: '금속 막대의 한쪽 끝을 가열하면 열이 막대를 따라 이동하는 현상을 무엇이라 할까요?', hint: '고체에서의 열 이동: ㅈㄷ', answer: '전도 (액체·기체에서의 열 이동은 대류예요.)' },
+                        { id: 'g5_sc_8', unit: '5학년 · 과학(자원과 에너지)', q: '화석연료를 대체할 수 있는 재생에너지 2가지를 말해 보세요!', hint: '햇빛, 바람, 물의 힘 등을 떠올려 보세요.', answer: '예시: 태양광 에너지, 풍력 에너지, 수력 에너지, 지열 에너지 등' }
+                    ],
+                    english: [
+                        { id: 'g5_en_1', unit: '5학년 · 영어(출신지 묻기)', q: '영어로 “어느 나라에서 왔니?”라고 묻고, “한국에서 왔어”라고 답해 보세요!', hint: 'Where are you from? / I’m from ~.', answer: '“Where are you from?” — “I’m from Korea.”' },
+                        { id: 'g5_en_2', unit: '5학년 · 영어(길 안내)', q: '영어로 “똑바로 가서 왼쪽으로 도세요”를 말해 보세요!', hint: 'Go straight and turn ~.', answer: '“Go straight and turn left.”' },
+                        { id: 'g5_en_3', unit: '5학년 · 영어(과거 표현)', q: '“어제 무엇을 했니?”를 영어로 묻고, 과거형으로 한 가지 대답해 보세요!', hint: 'What did you do yesterday? / I played~ / watched~', answer: '“What did you do yesterday?” — “I played soccer.”' },
+                        { id: 'g5_en_4', unit: '5학년 · 영어(소유 묻기)', q: '“이 우산은 누구 것이니?”를 영어로 말해 보세요!', hint: 'Whose ~ is this?', answer: '“Whose umbrella is this?”' },
+                        { id: 'g5_en_5', unit: '5학년 · 영어(장래 희망)', q: '영어로 장래 희망을 묻고, 내가 되고 싶은 직업을 답해 보세요!', hint: 'What do you want to be? / I want to be a ~.', answer: '“What do you want to be?” — “I want to be a scientist.”' },
+                        { id: 'g5_en_6', unit: '5학년 · 영어(계절과 이유)', q: '가장 좋아하는 계절 1가지를 영어로 말하고 간단한 이유도 덧붙여 보세요!', hint: 'My favorite season is ~.', answer: '예시: “My favorite season is autumn. It’s cool.”' },
+                        { id: 'g5_en_7', unit: '5학년 · 영어(일과 표현)', q: '아침에 일어나는 시각을 영어로 말해 보세요! (예: 나는 7시에 일어나)', hint: 'I get up at ~.', answer: '예시: “I get up at seven.”' },
+                        { id: 'g5_en_8', unit: '5학년 · 영어(초대 표현)', q: '친구에게 영어로 “내 생일 파티에 올 수 있니?”라고 물어보세요!', hint: 'Can you come to my ~?', answer: '“Can you come to my birthday party?”' }
+                    ],
+                    sharing: [
+                        { id: 'g5_sh_1', unit: '5학년 · 나누기', q: '민주적인 학급 회의를 위해 꼭 지켜야 할 태도 1가지를 말해 보세요!', hint: '경청, 소수 의견 존중, 다수결 승복', answer: '예시: “다르더라도 끝까지 듣고, 소수의 의견도 소중히 여겨요.”' },
+                        { id: 'g5_sh_2', unit: '5학년 · 나누기', q: '공부나 생활에서 스트레스를 받을 때 건강하게 푸는 나만의 방법을 소개해 보세요!', hint: '운동, 음악 감상, 산책, 그림 그리기 등', answer: '예시: “좋아하는 노래를 들으며 잠깐 산책하면 기분이 좋아져요.”' },
+                        { id: 'g5_sh_3', unit: '5학년 · 나누기', q: '모둠 친구 1명에게 구체적인 강점 피드백을 전해 주세요!', hint: '구체적인 행동과 함께 칭찬하면 더 감동이에요.', answer: '예시: “발표 자료를 핵심만 딱 정리해 줘서 모둠 활동이 정말 쉬워졌어!”' },
+                        { id: 'g5_sh_4', unit: '5학년 · 나누기', q: '우리 반이 지금보다 더 행복해지기 위한 작은 아이디어 1가지를 제안해 보세요!', hint: '칭찬 우체통, 아침 음악, 짝꿍 미션 등', answer: '예시: “일주일에 한 번 칭찬 쪽지를 나누는 시간을 가지면 좋겠어요!”' },
+                        { id: 'g5_sh_5', unit: '5학년 · 나누기', q: '스스로 끝까지 해내서 가장 뿌듯했던 최근 경험을 나누어 주세요!', hint: '어려운 과제, 악기 연습, 운동 등 무엇이든 좋아요.', answer: '예시: “어려운 분수 문제를 포기하지 않고 스스로 풀었을 때 뿌듯했어요.”' },
+                        { id: 'g5_sh_6', unit: '5학년 · 나누기', q: '친구가 실수했을 때 비난 대신 따뜻하게 감싸 주는 말을 연습해 보세요!', hint: '공감과 격려를 담아 말해 보세요.', answer: '예시: “그럴 수도 있지! 다음엔 더 잘할 수 있을 거야.”' },
+                        { id: 'g5_sh_7', unit: '5학년 · 나누기', q: '디지털 세상에서 나의 개인정보를 지키기 위해 지켜야 할 수칙 1가지를 말해 보세요!', hint: '비밀번호 관리, 주소·전화번호 공개 금지 등', answer: '예시: “SNS에 학교 이름, 집 주소, 전화번호를 올리지 않아요.”' },
+                        { id: 'g5_sh_8', unit: '5학년 · 나누기', q: '이번 학기에 꼭 도전해 보고 싶은 나만의 목표 1가지를 발표해 보세요!', hint: '독서, 운동, 친구 관계, 학습 목표 등', answer: '예시: “한 달에 책 4권 이상 읽고 독서록을 써 보고 싶어요!”' }
+                    ]
+                },
+                6: {
+                    korean: [
+                        { id: 'g6_ko_1', unit: '6학년 · 국어(비유적 표현)', q: '‘~처럼, ~같이’를 쓰는 직유법과 ‘A는 B다’로 표현하는 은유법으로 ‘친구’를 비유해 보세요!', hint: '친구는 햇살 같다 / 친구는 나의 나침반이다', answer: '예시: 직유법(“친구는 따뜻한 봄바람 같다”), 은유법(“친구는 내 마음의 등불이다”)' },
+                        { id: 'g6_ko_2', unit: '6학년 · 국어(관점 바꾸기)', q: '‘흥부와 놀부’ 이야기를 놀부의 관점에서 바라본다면 어떤 새로운 이야기가 펼쳐질까요?', hint: '놀부에게도 숨겨진 사정이 있었다면 어떨까요?', answer: '예시: “동생이 스스로 자립하길 바라서 일부러 엄하게 대했던 형의 마음”' },
+                        { id: 'g6_ko_3', unit: '6학년 · 국어(논설문의 짜임)', q: '논설문의 세 가지 구성 단계는 무엇일까요?', hint: 'ㅅㄹ - ㅂㄹ - ㄱㄹ', answer: '서론 - 본론 - 결론' },
+                        { id: 'g6_ko_4', unit: '6학년 · 국어(관용 표현)', q: '‘발이 넓다’와 ‘손이 크다’의 뜻을 각각 설명해 보세요!', hint: '실제 몸의 크기가 아닌 비유적 뜻이에요.', answer: '발이 넓다(아는 사람이 많다) / 손이 크다(씀씀이가 크고 넉넉하다)' },
+                        { id: 'g6_ko_5', unit: '6학년 · 국어(매체 사실 확인)', q: '온라인 뉴스나 영상에서 가짜뉴스를 구별하고 저작권을 지키는 방법 1가지를 말해 보세요!', hint: '공식 언론사·출처 확인, 퍼올 때 출처 밝히기!', answer: '여러 공식 언론사의 보도를 교차 확인하고, 타인의 자료는 허락을 받거나 출처를 밝혀요.' },
+                        { id: 'g6_ko_6', unit: '6학년 · 국어(청중 고려 발표)', q: '1학년 동생들에게 발표할 때와 6학년 친구들에게 발표할 때 달라져야 할 점 1가지를 말해 보세요!', hint: '어휘의 난이도, 그림 자료 비중 등을 생각해 보세요.', answer: '1학년 동생들에게는 쉬운 낱말과 큰 그림·사진을 많이 활용해 천천히 설명해요.' },
+                        { id: 'g6_ko_7', unit: '6학년 · 국어(토의와 토론)', q: '‘토의’와 ‘토론’의 가장 큰 차이점은 무엇일까요?', hint: '협력해 해결책 찾기 vs 찬반으로 나뉘어 설득하기', answer: '토의는 공동의 문제를 협력해 해결하는 대화이고, 토론은 찬성과 반대로 나뉘어 근거로 설득하는 대화예요.' },
+                        { id: 'g6_ko_8', unit: '6학년 · 국어(비판적 읽기)', q: '글쓴이의 주장을 무조건 믿지 않고 비판적으로 읽을 때 스스로에게 던질 질문 1가지를 말해 보세요!', hint: '근거가 타당한지, 편향되지 않았는지 물어보아요.', answer: '예시: “이 주장을 뒷받침하는 근거가 사실에 바탕을 두고 공정한가?”' }
+                    ],
+                    math: [
+                        { id: 'g6_ma_1', unit: '6학년 · 수학(분수의 나눗셈)', q: '3/4 ÷ 1/8 의 값을 구해 보세요!', hint: '나누는 분수의 분모와 분자를 바꾸어 곱하거나 통분해 보세요.', answer: '6 (3/4 × 8/1 = 6)' },
+                        { id: 'g6_ma_2', unit: '6학년 · 수학(각기둥과 각뿔)', q: '오각기둥의 면, 꼭짓점, 모서리는 각각 몇 개일까요?', hint: '밑면의 변의 수(5)를 이용해 보세요.', answer: '면: 7개(5+2), 꼭짓점: 10개(5×2), 모서리: 15개(5×3)' },
+                        { id: 'g6_ma_3', unit: '6학년 · 수학(소수의 나눗셈)', q: '3.6 ÷ 0.9 와 4.5 ÷ 5 의 값을 구해 보세요!', hint: '소수점을 같은 자리만큼 옮겨 계산해요.', answer: '3.6 ÷ 0.9 = 4 / 4.5 ÷ 5 = 0.9' },
+                        { id: 'g6_ma_4', unit: '6학년 · 수학(비와 비율·백분율)', q: '정가가 20,000원인 운동화를 25% 할인하면 할인된 판매 가격은 얼마일까요?', hint: '25%는 1/4 (5,000원)이에요.', answer: '15,000원 (20,000 - 5,000 = 15,000)' },
+                        { id: 'g6_ma_5', unit: '6학년 · 수학(여러 가지 그래프)', q: '전체에 대한 각 부분의 비율을 한눈에 비교하기 가장 좋은 그래프 2가지는 무엇일까요?', hint: '띠 모양과 원 모양 그래프예요.', answer: '띠그래프와 원그래프' },
+                        { id: 'g6_ma_6', unit: '6학년 · 수학(직육면체의 부피)', q: '가로 5cm, 세로 4cm, 높이 3cm인 직육면체의 부피는 몇 cm³일까요?', hint: '가로 × 세로 × 높이', answer: '60cm³ (5 × 4 × 3 = 60)' },
+                        { id: 'g6_ma_7', unit: '6학년 · 수학(비례식)', q: '비례식 3 : 4 = □ : 20 에서 □ 안에 알맞은 수는 얼마일까요?', hint: '외항의 곱과 내항의 곱이 같아요.', answer: '15 (4 × □ = 60 → □ = 15)' },
+                        { id: 'g6_ma_8', unit: '6학년 · 수학(원의 넓이)', q: '반지름이 10cm인 원의 넓이를 구해 보세요! (원주율 = 3.14)', hint: '반지름 × 반지름 × 원주율', answer: '314cm² (10 × 10 × 3.14 = 314)' }
+                    ],
+                    social: [
+                        { id: 'g6_so_1', unit: '6학년 · 사회(식민 통치와 저항)', q: '1919년 3·1 운동 이후 민족의 독립을 체계적으로 이끌기 위해 중국 상하이에 세운 정부는 무엇일까요?', hint: 'ㄷㅎㅁㄱ ㅇㅅㅈㅂ', answer: '대한민국 임시정부' },
+                        { id: 'g6_so_2', unit: '6학년 · 사회(광복과 전쟁)', q: '1945년 8월 15일 광복 이후, 1950년에 일어나 민족 분단의 아픔을 남긴 전쟁은 무엇일까요?', hint: '날짜가 이름에 들어가요.', answer: '6·25 전쟁' },
+                        { id: 'g6_so_3', unit: '6학년 · 사회(민주화 과정)', q: '우리나라 민주주의 발전을 이끈 대표적인 민주화 운동 2가지를 말해 보세요!', hint: '4·19, 5·18, 6월 민주항쟁', answer: '예시: 4·19 혁명, 5·18 민주화 운동, 6월 민주항쟁' },
+                        { id: 'g6_so_4', unit: '6학년 · 사회(삼권분립)', q: '민주주의에서 권력이 한 곳에 집중되지 않도록 나누어 맡는 국가 기관 3곳(삼권분립)을 말해 보세요!', hint: '법을 만드는 곳, 집행하는 곳, 재판하는 곳', answer: '국회(입법부), 정부(행정부), 법원(사법부)' },
+                        { id: 'g6_so_5', unit: '6학년 · 사회(지구와 대륙)', q: '지구본에서 가로선(적도 기준)과 세로선(본초자오선 기준)을 각각 무엇이라고 할까요?', hint: 'ㅇㄷ와 ㄱㄷ', answer: '위도(가로)와 경도(세로)' },
+                        { id: 'g6_so_6', unit: '6학년 · 사회(세계의 자연환경)', q: '일 년 내내 덥고 비가 많이 오는 ‘열대 기후’ 지역의 전통 가옥 특징 1가지를 말해 보세요!', hint: '바람이 잘 통하고 빗물이 잘 흐르는 구조예요.', answer: '지붕 경사가 급하고, 땅의 열기와 해충을 피하기 위해 바닥을 띄운 고상가옥이 많아요.' },
+                        { id: 'g6_so_7', unit: '6학년 · 사회(시장경제와 무역)', q: '국가 간에 물건과 서비스를 사고파는 ‘무역’이 이루어지는 가장 큰 이유를 말해 보세요!', hint: '각 나라의 자연환경, 자원, 기술이 다르기 때문이에요.', answer: '나라마다 잘 생산하는 물건과 자원이 달라 서로 필요한 것을 더 싸고 효율적으로 얻기 위해서예요.' },
+                        { id: 'g6_so_8', unit: '6학년 · 사회(지구촌 문제)', q: '기후위기, 빈곤, 난민 등 지구촌 문제를 해결하기 위해 세계 시민으로서 실천할 수 있는 일 1가지를 말해 보세요!', hint: '공정무역, 탄소중립, 관심과 나눔', answer: '예시: 에너지 절약과 친환경 소비를 실천하고, 지구촌 문제에 관심을 갖고 나눔에 참여해요.' }
+                    ],
+                    science: [
+                        { id: 'g6_sc_1', unit: '6학년 · 과학(산과 염기)', q: '푸른색 리트머스 종이를 붉게 변화시키는 용액은 산성일까요, 염기성일까요? 예시 1가지도 말해 보세요!', hint: '신맛이 나는 식초나 레몬즙을 떠올려 보세요.', answer: '산성 용액 (예: 식초, 레몬즙, 사이다 등)' },
+                        { id: 'g6_sc_2', unit: '6학년 · 과학(물체의 운동)', q: '2시간 동안 120km를 이동한 자동차의 속력은 시속 몇 km일까요?', hint: '속력 = 이동 거리 ÷ 걸린 시간', answer: '시속 60km (120 ÷ 2 = 60)' },
+                        { id: 'g6_sc_3', unit: '6학년 · 과학(식물의 구조와 기능)', q: '식물의 잎이 햇빛을 받아 물과 이산화탄소로 스스로 양분을 만드는 작용을 무엇이라 할까요?', hint: 'ㄱㅎㅅ', answer: '광합성 (잎의 기공으로 물이 빠져나가는 것은 증산 작용이에요.)' },
+                        { id: 'g6_sc_4', unit: '6학년 · 과학(지구의 운동)', q: '지구의 ‘자전’ 때문에 생기는 현상과 ‘공전’ 때문에 생기는 현상을 각각 1가지씩 말해 보세요!', hint: '하루의 변화 vs 1년의 변화', answer: '자전 → 낮과 밤의 변화 / 공전 → 계절별 별자리 및 계절의 변화' },
+                        { id: 'g6_sc_5', unit: '6학년 · 과학(계절의 변화)', q: '여름이 겨울보다 더운 가장 큰 이유는 무엇일까요? (태양의 남중 고도와 낮의 길이)', hint: '지구 자전축이 기울어진 채 공전하기 때문이에요.', answer: '여름에는 태양의 남중 고도가 높고 낮의 길이가 길어 태양 에너지를 많이 받기 때문이에요.' },
+                        { id: 'g6_sc_6', unit: '6학년 · 과학(물질의 연소)', q: '물질이 타기 위해 꼭 필요한 ‘연소의 3조건’을 모두 말해 보세요!', hint: '탈 물질, ○○, ○○○ 이상의 온도', answer: '탈 물질, 산소, 발화점 이상의 온도' },
+                        { id: 'g6_sc_7', unit: '6학년 · 과학(전기의 이용)', q: '전류가 흐를 때만 자석의 성질을 띠는 ‘전자석’의 세기를 더 세게 만드는 방법 1가지를 말해 보세요!', hint: '전지의 수나 에나멜선을 감은 횟수를 바꿔 보세요.', answer: '전지를 더 많이 직렬연결하거나, 에나멜선을 더 많이 감아요.' },
+                        { id: 'g6_sc_8', unit: '6학년 · 과학(과학과 나의 진로)', q: '인공지능, 로봇, 친환경 기술 등 과학기술과 관련된 미래 직업 1가지와 하는 일을 말해 보세요!', hint: 'AI 개발자, 우주항공 연구원, 기후변화 전문가 등', answer: '예시: “인공지능 개발자는 사람들의 생활을 편리하게 돕는 똑똑한 프로그램을 만들어요.”' }
+                    ],
+                    english: [
+                        { id: 'g6_en_1', unit: '6학년 · 영어(학년 묻기)', q: '영어로 “몇 학년이니?”라고 묻고, “6학년이야”라고 답해 보세요!', hint: 'What grade are you in? / I’m in the ~ grade.', answer: '“What grade are you in?” — “I’m in the sixth grade.”' },
+                        { id: 'g6_en_2', unit: '6학년 · 영어(건강과 조언)', q: '“어디가 아프니?”라고 영어로 묻고, “푹 쉬어야 해”라고 조언해 보세요!', hint: 'What’s wrong? / You should ~.', answer: '“What’s wrong?” — “You should get some rest.”' },
+                        { id: 'g6_en_3', unit: '6학년 · 영어(비교급)', q: '비교급(-er than)을 사용해 영어로 비교 문장 1개를 만들어 보세요!', hint: 'A is taller / faster / bigger than B.', answer: '예시: “A cheetah is faster than a rabbit.”' },
+                        { id: 'g6_en_4', unit: '6학년 · 영어(미래 계획)', q: '이번 주말 계획을 영어로 1문장 말해 보세요!', hint: 'I’m going to ~ this weekend.', answer: '예시: “I’m going to visit my grandparents this weekend.”' },
+                        { id: 'g6_en_5', unit: '6학년 · 영어(길 안내)', q: '영어로 “오른쪽으로 돌아 두 블록 가세요”를 말해 보세요!', hint: 'Turn right and go ~.', answer: '“Turn right and go straight two blocks.”' },
+                        { id: 'g6_en_6', unit: '6학년 · 영어(환경 보호)', q: '환경을 지키는 실천 1가지를 영어로 말해 보세요!', hint: 'Save water / Turn off the lights / Recycle paper', answer: '예시: “Let’s save water and turn off the lights!”' },
+                        { id: 'g6_en_7', unit: '6학년 · 영어(시제 구별)', q: '“나는 어제 영화를 봤고, 내일은 공원에 갈 거야” 중 한 문장을 영어로 말해 보세요!', hint: 'watched a movie / am going to go to the park', answer: '“I watched a movie yesterday.” / “I’m going to go to the park tomorrow.”' },
+                        { id: 'g6_en_8', unit: '6학년 · 영어(감사와 응원)', q: '친구에게 영어로 고마움과 응원의 한마디를 전해 보세요!', hint: 'Thank you for ~. / Good luck!', answer: '예시: “Thank you for everything! Good luck!”' }
+                    ],
+                    sharing: [
+                        { id: 'g6_sh_1', unit: '6학년 · 나누기', q: '졸업(또는 새 학년)을 앞두고 꼭 이루고 싶은 나의 다짐 1가지를 말해 보세요!', hint: '후회 없는 학교생활을 위한 목표를 세워 보아요.', answer: '예시: “남은 시간 동안 친구들과 소중한 추억을 많이 만들고 싶어요.”' },
+                        { id: 'g6_sh_2', unit: '6학년 · 나누기', q: '후배들에게 전하고 싶은 ‘슬기로운 초등학교 생활 꿀팁’ 1가지를 말해 보세요!', hint: '공부, 친구, 급식, 학교 행사 등 무엇이든 좋아요.', answer: '예시: “모르는 게 있으면 부끄러워하지 말고 바로 질문하는 게 최고야!”' },
+                        { id: 'g6_sh_3', unit: '6학년 · 나누기', q: '올해 우리 반에서 가장 기억에 남는 즐거운 순간을 나누어 주세요!', hint: '수학여행, 체육대회, 학예회, 일상 에피소드 등', answer: '예시: “모두 한마음으로 응원했던 체육대회 이어달리기가 가장 기억에 남아요!”' },
+                        { id: 'g6_sh_4', unit: '6학년 · 나누기', q: '모둠 친구에게 진심 어린 응원의 한마디를 전해 주세요!', hint: '앞으로의 중학교 생활이나 꿈을 응원해 보세요.', answer: '예시: “중학교에 가서도 지금처럼 멋지고 당당하게 잘 해낼 거야!”' },
+                        { id: 'g6_sh_5', unit: '6학년 · 나누기', q: '내가 가장 존경하는 인물 1명과 그 이유를 친구들에게 소개해 보세요!', hint: '역사 인물, 가족, 선생님, 스포츠 선수 등 누구나 좋아요.', answer: '예시: “어려운 상황에서도 포기하지 않고 도전하는 모습이 정말 멋져요.”' },
+                        { id: 'g6_sh_6', unit: '6학년 · 나누기', q: '의견 충돌이나 갈등 상황에서 지혜롭게 소통하는 나만의 노하우를 말해 보세요!', hint: '감정 가라앉히기, 상대 입장 듣기, 타협점 찾기', answer: '예시: “내 주장만 고집하지 않고 상대방이 왜 그렇게 생각하는지 먼저 물어봐요.”' },
+                        { id: 'g6_sh_7', unit: '6학년 · 나누기', q: '10년 뒤 스물몇 살이 된 나에게 보내는 짧은 응원 메시지를 말해 보세요!', hint: '미래의 나에게 궁금한 점이나 응원을 담아 보세요.', answer: '예시: “10년 뒤의 나야, 좋아하는 일을 하며 건강하고 행복하게 지내고 있기를!”' },
+                        { id: 'g6_sh_8', unit: '6학년 · 나누기', q: '올 한 해 함께 성장해 온 우리 모둠 친구들에게 박수와 칭찬을 보내 주세요!', hint: '다 함께 박수하며 격려해요.', answer: '함께라서 더 빛났던 우리 모둠, 정말 수고 많았어요!' }
+                    ]
+                }
+            };
+
+            const CATEGORY_META = {
+                korean:     { label: '국어', icon: '📖', bar: '#38BDF8', bg: '#F0F9FF', border: '#0284C7', header: '#0284C7' },
+                math:       { label: '수학', icon: '🔢', bar: '#F59E0B', bg: '#FFFBEB', border: '#D97706', header: '#D97706' },
+                integrated: { label: '통합', icon: '🌿', bar: '#10B981', bg: '#ECFDF5', border: '#059669', header: '#059669' },
+                social:     { label: '사회', icon: '🗺️', bar: '#10B981', bg: '#ECFDF5', border: '#059669', header: '#059669' },
+                science:    { label: '과학', icon: '🔬', bar: '#06B6D4', bg: '#ECFEFF', border: '#0891B2', header: '#0891B2' },
+                english:    { label: '영어', icon: '🔤', bar: '#6366F1', bg: '#EEF2FF', border: '#4F46E5', header: '#4F46E5' },
+                sharing:    { label: '나누기', icon: '💖', bar: '#EC4899', bg: '#FDF2F8', border: '#DB2777', header: '#DB2777' },
+                key:        { label: '황금열쇠', icon: '🔑', bar: '#EAB308', bg: '#FEFCE8', border: '#CA8A04', header: '#CA8A04' },
+                start:      { label: '출발', icon: '🏁', bar: '#1D4ED8', bg: '#DBEAFE', border: '#1D4ED8', header: '#1E40AF' },
+                space:      { label: '우주여행', icon: '🚀', bar: '#4338CA', bg: '#EEF2FF', border: '#4338CA', header: '#312E81' },
+                rest:       { label: '쉬어가기', icon: '🏝️', bar: '#0F766E', bg: '#CCFBF1', border: '#0F766E', header: '#0F766E' },
+                mind:       { label: '마음 나눔터', icon: '💌', bar: '#BE185D', bg: '#FCE7F3', border: '#BE185D', header: '#BE185D' }
+            };
+
+            const SUBJECT_TITLES = {
+                korean:     ['국어 톡톡', '말과 글', '생각 읽기', '표현 놀이', '문장 여행', '매체 탐험'],
+                math:       ['연산 퀴즈', '도형 탐험', '생활 수학', '규칙 찾기', '수리 추리', '측정 놀이'],
+                integrated: ['학교·나', '자연·탐험', '마을·사람', '나라·세계', '계절 여행', '안전 약속'],
+                social:     ['우리 지역', '역사 탐험', '민주 시민', '경제 교류', '지도 읽기', '지구촌'],
+                science:    ['물질 탐색', '생명 과학', '지구·우주', '힘과 운동', '기후·환경', '탐구 실험'],
+                english:    ['Word Quiz', 'Say It!', 'Role Play', 'Speak Up', 'My Story', 'Fun Talk'],
+                sharing:    ['칭찬 한마디', '마음 나누기', '우리 반 추억', '배려 약속', '응원 릴레이', '감사 타임']
+            };
+
+            const RECOMMENDED_SUBJECTS = {
+                low:  ['korean', 'math', 'integrated', 'sharing'],
+                high: ['korean', 'math', 'social', 'science', 'english', 'sharing']
+            };
+
+            const ALL_SUBJECT_KEYS = ['korean', 'math', 'integrated', 'social', 'science', 'english', 'sharing'];
+            // 황금열쇠 4칸 균등 배치 (4, 12, 20, 28)
+            const KEY_TILE_IDS = new Set([4, 12, 20, 28]);
+            // 4개 코너 특별 칸: 0(출발), 8(우주여행), 16(쉬어가기), 24(마음 나눔터)
+            const CORNER_MAP = {
+                0:  { type: 'start', title: '출발', corner: 'start-corner' },
+                8:  { type: 'space', title: '우주여행', corner: 'space-corner' },
+                16: { type: 'rest',  title: '쉬어가기', corner: 'rest-corner' },
+                24: { type: 'mind',  title: '마음 나눔터', corner: 'mind-corner' }
+            };
+
+            const TEAM_COLORS = ['#EF4444', '#2563EB', '#EAB308', '#16A34A'];
+            const DEFAULT_TEAM_NAMES = ['빨강팀', '파랑팀', '노랑팀', '초록팀'];
+
+            const DICE_ROT = {
+                1: 'rotateX(0deg) rotateY(0deg)',
+                2: 'rotateX(0deg) rotateY(-90deg)',
+                3: 'rotateX(0deg) rotateY(-180deg)',
+                4: 'rotateX(0deg) rotateY(90deg)',
+                5: 'rotateX(-90deg) rotateY(0deg)',
+                6: 'rotateX(90deg) rotateY(0deg)'
+            };
+
+            /******************************************************************
+             * 2. Web Audio 효과음
+             ******************************************************************/
+            let audioCtx = null;
+            let soundEnabled = true;
+
+            function ensureAudio() {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                return audioCtx;
+            }
+
+            function playTone(freq, dur = 0.1, type = 'sine', vol = 0.09, delay = 0) {
+                if (!soundEnabled) return;
+                try {
+                    const ctx = ensureAudio();
+                    if (!ctx) return;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + delay);
+                    osc.stop(ctx.currentTime + delay + dur);
+                } catch (e) {}
+            }
+
+            const SFX = {
+                click: () => playTone(540, 0.05, 'triangle', 0.07),
+                roll: () => {
+                    for (let i = 0; i < 6; i++) {
+                        playTone(250 + Math.random() * 280, 0.045, 'square', 0.025, i * 0.07);
+                    }
+                },
+                step: () => playTone(460 + Math.random() * 90, 0.055, 'sine', 0.07),
+                open: () => {
+                    playTone(523, 0.09, 'sine', 0.08, 0);
+                    playTone(659, 0.11, 'sine', 0.08, 0.07);
+                },
+                key: () => {
+                    [587, 740, 880, 1175].forEach((f, i) => playTone(f, 0.12, 'triangle', 0.09, i * 0.06));
+                },
+                lap: () => {
+                    [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.17, 'triangle', 0.11, i * 0.085));
+                },
+                alarm: () => {
+                    playTone(440, 0.12, 'square', 0.06, 0);
+                    playTone(350, 0.2, 'square', 0.06, 0.14);
+                }
+            };
+
+            /******************************************************************
+             * 3. 안전한 저장소 & 상태 관리 & 중복 방지 엔진
+             ******************************************************************/
+            function cloneObj(obj) {
+                return JSON.parse(JSON.stringify(obj));
+            }
+
+            function safeGetItem(key) {
+                try {
+                    return window.localStorage ? window.localStorage.getItem(key) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function safeSetItem(key, val) {
+                try {
+                    if (window.localStorage) window.localStorage.setItem(key, val);
+                } catch (e) {}
+            }
+
+            function gradeBand(grade) {
+                return Number(grade) <= 2 ? 'low' : 'high';
+            }
+
+            function loadSettings() {
+                const fallback = {
+                    grade: 2,
+                    subjects: ['korean', 'math', 'integrated', 'sharing'],
+                    teamCount: 4,
+                    teamNames: [...DEFAULT_TEAM_NAMES]
+                };
+                try {
+                    const raw = safeGetItem(SETTINGS_KEY);
+                    if (!raw) return fallback;
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== 'object') return fallback;
+                    const grade = Number(parsed.grade) >= 1 && Number(parsed.grade) <= 6 ? Number(parsed.grade) : 2;
+                    const subjects = Array.isArray(parsed.subjects) && parsed.subjects.length > 0
+                        ? parsed.subjects.filter(k => ALL_SUBJECT_KEYS.includes(k))
+                        : [...RECOMMENDED_SUBJECTS[gradeBand(grade)]];
+                    const teamCount = [2, 3, 4].includes(Number(parsed.teamCount)) ? Number(parsed.teamCount) : 4;
+                    const teamNames = Array.isArray(parsed.teamNames)
+                        ? DEFAULT_TEAM_NAMES.map((d, i) => (typeof parsed.teamNames[i] === 'string' && parsed.teamNames[i].trim()) ? parsed.teamNames[i].trim() : d)
+                        : [...DEFAULT_TEAM_NAMES];
+                    return {
+                        grade,
+                        subjects: subjects.length > 0 ? subjects : ['korean'],
+                        teamCount,
+                        teamNames
+                    };
+                } catch (e) {
+                    return fallback;
+                }
+            }
+
+            function loadCustomMissions() {
+                try {
+                    const raw = safeGetItem(CUSTOM_MISSIONS_KEY);
+                    if (!raw) return {};
+                    const parsed = JSON.parse(raw);
+                    return (parsed && typeof parsed === 'object') ? parsed : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            let settings = loadSettings();
+            let customMissions = loadCustomMissions();
+            let draftSettings = cloneObj(settings);
+
+            // 바퀴별 중복 방지 엔진 상태
+            let usedMissionIds = new Set();
+            let tileLastMissionId = {};
+
+            let TILES = [];
+            let TEAMS = [];
+            let currentTeamIdx = 0;
+            let diceCount = 2;
+            let isRolling = false;
+            let isMoving = false;
+            let spaceTravelMode = false;
+
+            let activeMissionType = 'korean';
+            let activeMissionTileId = -1;
+            let activeMissionObj = null;
+            let shouldAdvanceTurnAfterMission = false;
+
+            let teacherGrade = settings.grade;
+            let teacherCat = 'korean';
+
+            let timerDuration = 30;
+            let timerRemain = 30;
+            let timerId = null;
+
+            /**
+             * 특정 학년·카테고리의 전체 미션 풀(기본 2022 개정 + 교사 커스텀) 반환
+             */
+            function getMissionPool(grade, category) {
+                if (category === 'key') {
+                    const customKey = (customMissions.key && Array.isArray(customMissions.key)) ? customMissions.key : [];
+                    return [...customKey, ...GOLDEN_KEY_CARDS];
+                }
+                const targetCat = category === 'mind' ? 'sharing' : category;
+                const g = Number(grade) || 2;
+                const base = (CURRICULUM_DB[g] && Array.isArray(CURRICULUM_DB[g][targetCat]))
+                    ? CURRICULUM_DB[g][targetCat]
+                    : [];
+                const customKey = `g${g}_${targetCat}`;
+                const customList = Array.isArray(customMissions[customKey]) ? customMissions[customKey] : [];
+                return [...customList, ...base];
+            }
+
+            /**
+             * 바퀴가 돌아도 같은 칸에 기존 문제가 나오지 않도록 새 문제를 뽑는 핵심 엔진
+             */
+            function pickFreshMission(grade, category, tileIndex) {
+                if (category === 'rest') {
+                    return {
+                        mission: {
+                            id: 'rest_fixed',
+                            unit: '코너 특별 칸 · 쉬어가기',
+                            q: '🏝️ 잠시 쉬어가는 섬이에요! 짝꿍과 5초 동안 스트레칭하고 기분 좋은 응원 한마디를 나눠 보세요.',
+                            hint: '어깨를 쭉 펴고 밝게 웃어 보세요!',
+                            answer: '예시: “지금까지 정말 잘하고 있어! 우리 끝까지 즐겁게 하자!”'
+                        },
+                        isFresh: true,
+                        remainingCount: 0,
+                        totalCount: 1,
+                        isSpecial: true
+                    };
+                }
+
+                const pool = getMissionPool(grade, category);
+                if (pool.length === 0) {
+                    return {
+                        mission: {
+                            id: 'fallback_empty',
+                            unit: `${grade}학년 · 깜짝 미션`,
+                            q: '선생님께서 내주시는 깜짝 아날로그 미션을 함께 해결해 보세요!',
+                            hint: '모둠 친구들과 힘을 합쳐 보세요!',
+                            answer: '함께 도전하는 모습이 최고예요!'
+                        },
+                        isFresh: true,
+                        remainingCount: 0,
+                        totalCount: 1,
+                        isSpecial: true
+                    };
+                }
+
+                let unseen = pool.filter(m => !usedMissionIds.has(m.id));
+                let wrapped = false;
+
+                // 해당 카테고리의 모든 문제를 다 풀었다면 해당 카테고리 이력만 초기화하되 직전 타일 문제는 제외
+                if (unseen.length === 0) {
+                    pool.forEach(m => usedMissionIds.delete(m.id));
+                    wrapped = true;
+                    const lastId = tileLastMissionId[tileIndex];
+                    unseen = pool.length > 1 ? pool.filter(m => m.id !== lastId) : [...pool];
+                }
+
+                const chosen = unseen[Math.floor(Math.random() * unseen.length)];
+                usedMissionIds.add(chosen.id);
+                if (tileIndex >= 0) {
+                    tileLastMissionId[tileIndex] = chosen.id;
+                }
+
+                const remainingCount = pool.filter(m => !usedMissionIds.has(m.id)).length;
+                return {
+                    mission: chosen,
+                    isFresh: !wrapped,
+                    remainingCount,
+                    totalCount: pool.length,
+                    isSpecial: false
+                };
+            }
+
+            /******************************************************************
+             * 4. DOM 요소 참조
+             ******************************************************************/
+            const boardShell = document.getElementById('boardShell');
+            const boardGrid = document.getElementById('boardGrid');
+            const btnGradeBadge = document.getElementById('btnGradeBadge');
+            const boardGradeBadge = document.getElementById('boardGradeBadge');
+            const boardSubjectText = document.getElementById('boardSubjectText');
+            const turnTeamBadge = document.getElementById('turnTeamBadge');
+            const turnTeamName = document.getElementById('turnTeamName');
+            const lapBadge = document.getElementById('lapBadge');
+            const teamPillsBar = document.getElementById('teamPillsBar');
+
+            const dice1Click = document.getElementById('dice1Click');
+            const dice2Click = document.getElementById('dice2Click');
+            const diceCube1 = document.getElementById('diceCube1');
+            const diceCube2 = document.getElementById('diceCube2');
+            const diceStatus = document.getElementById('diceStatus');
+            const btnRollDice = document.getElementById('btnRollDice');
+            const btnToggleDiceCount = document.getElementById('btnToggleDiceCount');
+            const btnStepBack = document.getElementById('btnStepBack');
+            const btnStepForward = document.getElementById('btnStepForward');
+            const btnGoldenKeyDeck = document.getElementById('btnGoldenKeyDeck');
+
+            const btnOpenSetup = document.getElementById('btnOpenSetup');
+            const btnOpenTeacher = document.getElementById('btnOpenTeacher');
+            const btnOpenTutorial = document.getElementById('btnOpenTutorial');
+            const btnSoundToggle = document.getElementById('btnSoundToggle');
+            const btnResetGame = document.getElementById('btnResetGame');
+
+            const tutorialOverlay = document.getElementById('tutorialOverlay');
+            const btnCloseTutorial = document.getElementById('btnCloseTutorial');
+
+            const setupModal = document.getElementById('setupModal');
+            const btnCloseSetup = document.getElementById('btnCloseSetup');
+            const btnCancelSetup = document.getElementById('btnCancelSetup');
+            const btnApplySetup = document.getElementById('btnApplySetup');
+            const gradeSection = document.getElementById('gradeSection');
+            const gradeSelector = document.getElementById('gradeSelector');
+            const gradeHintText = document.getElementById('gradeHintText');
+            const subjectSelector = document.getElementById('subjectSelector');
+            const teamCountSelector = document.getElementById('teamCountSelector');
+            const teamNameInputs = document.getElementById('teamNameInputs');
+
+            const missionModal = document.getElementById('missionModal');
+            const missionCard = document.getElementById('missionCard');
+            const missionHeader = document.getElementById('missionHeader');
+            const missionIcon = document.getElementById('missionIcon');
+            const missionCategoryName = document.getElementById('missionCategoryName');
+            const missionUnitTag = document.getElementById('missionUnitTag');
+            const missionSubText = document.getElementById('missionSubText');
+            const freshBadgeRow = document.getElementById('freshBadgeRow');
+            const freshStatusBadge = document.getElementById('freshStatusBadge');
+            const freshRemainBadge = document.getElementById('freshRemainBadge');
+            const missionContent = document.getElementById('missionContent');
+            const hintAnswerControls = document.getElementById('hintAnswerControls');
+            const btnToggleHint = document.getElementById('btnToggleHint');
+            const btnToggleAnswer = document.getElementById('btnToggleAnswer');
+            const missionHintBox = document.getElementById('missionHintBox');
+            const missionHintText = document.getElementById('missionHintText');
+            const missionAnswerBox = document.getElementById('missionAnswerBox');
+            const missionAnswerText = document.getElementById('missionAnswerText');
+            const btnCloseMissionX = document.getElementById('btnCloseMissionX');
+            const btnMissionRetry = document.getElementById('btnMissionRetry');
+            const btnMissionDone = document.getElementById('btnMissionDone');
+
+            const btnTimer30 = document.getElementById('btnTimer30');
+            const btnTimer60 = document.getElementById('btnTimer60');
+            const btnTimerToggle = document.getElementById('btnTimerToggle');
+            const btnTimerReset = document.getElementById('btnTimerReset');
+            const timerDisplay = document.getElementById('timerDisplay');
+
+            const teacherModal = document.getElementById('teacherModal');
+            const teacherBandDesc = document.getElementById('teacherBandDesc');
+            const btnCloseTeacher = document.getElementById('btnCloseTeacher');
+            const btnTeacherSaveClose = document.getElementById('btnTeacherSaveClose');
+            const teacherGradeTabs = document.getElementById('teacherGradeTabs');
+            const teacherCatTabs = document.getElementById('teacherCatTabs');
+            const teacherList = document.getElementById('teacherList');
+            const newMissionUnit = document.getElementById('newMissionUnit');
+            const newMissionInput = document.getElementById('newMissionInput');
+            const newMissionHint = document.getElementById('newMissionHint');
+            const newMissionAnswer = document.getElementById('newMissionAnswer');
+            const btnAddMission = document.getElementById('btnAddMission');
+            const btnResetMissions = document.getElementById('btnResetMissions');
+
+            /******************************************************************
+             * 5. 토스트 & 컨페티
+             ******************************************************************/
+            let toastTimer = null;
+            function showToast(msg, duration = 2400) {
+                const box = document.getElementById('toastBox');
+                const msgEl = document.getElementById('toastMsg');
+                if (!box || !msgEl) return;
+                msgEl.textContent = msg;
+                box.classList.remove('opacity-0', '-translate-y-3');
+                box.classList.add('opacity-100', 'translate-y-0');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    box.classList.add('opacity-0', '-translate-y-3');
+                    box.classList.remove('opacity-100', 'translate-y-0');
+                }, duration);
+            }
+
+            function launchConfetti() {
+                const canvas = document.getElementById('confettiCanvas');
+                if (!canvas || !canvas.getContext) return;
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                const colors = ['#38BDF8', '#F59E0B', '#10B981', '#EC4899', '#EAB308', '#EF4444'];
+                const pieces = Array.from({ length: 85 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: -20 - Math.random() * 140,
+                    w: 8 + Math.random() * 7,
+                    h: 6 + Math.random() * 5,
+                    vx: -2.5 + Math.random() * 5,
+                    vy: 3 + Math.random() * 4,
+                    c: colors[Math.floor(Math.random() * colors.length)],
+                    r: Math.random() * Math.PI
+                }));
+                let frame = 0;
+                function draw() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    pieces.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.r += 0.1;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.r);
+                        ctx.fillStyle = p.c;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    });
+                    if (++frame < 120) requestAnimationFrame(draw);
+                    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+                requestAnimationFrame(draw);
+            }
+
+            /******************************************************************
+             * 6. 보드/팀 렌더링
+             ******************************************************************/
+            function getTileGridPos(id) {
+                if (id <= 8) return { row: 9, col: 9 - id };
+                if (id <= 16) return { row: 9 - (id - 8), col: 1 };
+                if (id <= 24) return { row: 1, col: 1 + (id - 16) };
+                return { row: 1 + (id - 24), col: 9 };
+            }
+
+            function initTeams() {
+                const count = [2, 3, 4].includes(Number(settings.teamCount)) ? Number(settings.teamCount) : 4;
+                TEAMS = Array.from({ length: count }, (_, i) => ({
+                    id: i,
+                    name: (settings.teamNames[i] && settings.teamNames[i].trim()) ? settings.teamNames[i].trim() : DEFAULT_TEAM_NAMES[i],
+                    color: TEAM_COLORS[i],
+                    pos: 0,
+                    laps: 1
+                }));
+                if (currentTeamIdx >= TEAMS.length) currentTeamIdx = 0;
+            }
+
+            function buildTilesFromSettings() {
+                const chosen = settings.subjects.length ? settings.subjects : ['korean'];
+                const counts = {};
+                chosen.forEach(s => { counts[s] = 0; });
+                let sIdx = 0;
+                TILES = [];
+
+                for (let id = 0; id < 32; id++) {
+                    if (CORNER_MAP[id]) {
+                        TILES.push({ id, ...CORNER_MAP[id] });
+                    } else if (KEY_TILE_IDS.has(id)) {
+                        TILES.push({ id, type: 'key', title: '황금열쇠' });
+                    } else {
+                        const subj = chosen[sIdx % chosen.length];
+                        const titlePool = SUBJECT_TITLES[subj] || [CATEGORY_META[subj].label];
+                        const title = titlePool[counts[subj] % titlePool.length];
+                        counts[subj] += 1;
+                        sIdx += 1;
+                        TILES.push({ id, type: subj, title });
+                    }
+                }
+            }
+
+            function updateBoardSubtitle() {
+                const labels = settings.subjects.map(s => CATEGORY_META[s].label).join(' · ');
+                boardGradeBadge.textContent = `${settings.grade}학년 · 2022 개정`;
+                boardSubjectText.textContent = labels;
+            }
+
+            function updateDiceVisibility() {
+                if (diceCount === 1) {
+                    dice2Click.classList.add('hidden');
+                    btnToggleDiceCount.textContent = '주사위 1개';
+                } else {
+                    dice2Click.classList.remove('hidden');
+                    btnToggleDiceCount.textContent = '주사위 2개';
+                }
+            }
+
+            function renderBoard() {
+                boardGrid.querySelectorAll('.tile').forEach(el => el.remove());
+
+                TILES.forEach(t => {
+                    const pos = getTileGridPos(t.id);
+                    const meta = CATEGORY_META[t.type] || CATEGORY_META.korean;
+                    const el = document.createElement('button');
+                    el.type = 'button';
+                    el.dataset.id = String(t.id);
+                    el.style.gridRow = String(pos.row);
+                    el.style.gridColumn = String(pos.col);
+
+                    if (t.corner) {
+                        el.className = `tile tile-corner ${t.corner}`;
+                        el.innerHTML = `
+                            <div class="tile-icon">${meta.icon}</div>
+                            <div class="tile-title font-title">${t.title}</div>
+                            <div class="token-layer" id="tokens-${t.id}"></div>
+                        `;
+                    } else {
+                        el.className = 'tile';
+                        el.style.backgroundColor = meta.bg;
+                        el.innerHTML = `
+                            <div class="tile-bar font-title" style="background-color:${meta.bar}">${meta.label}</div>
+                            <div class="tile-body">
+                                <span class="tile-icon">${meta.icon}</span>
+                                <span class="tile-title font-title">${t.title}</span>
+                            </div>
+                            <div class="token-layer" id="tokens-${t.id}"></div>
+                        `;
+                    }
+
+                    el.addEventListener('click', () => onTileClick(t));
+                    boardGrid.appendChild(el);
+                });
+
+                renderTokens();
+                renderTeamUI();
+            }
+
+            function renderTokens() {
+                document.querySelectorAll('.token-layer').forEach(layer => { layer.innerHTML = ''; });
+                TEAMS.forEach((team, idx) => {
+                    const layer = document.getElementById(`tokens-${team.pos}`);
+                    if (!layer) return;
+                    const pawn = document.createElement('div');
+                    pawn.className = `pawn ${idx === currentTeamIdx ? 'active-pawn' : ''}`;
+                    pawn.style.backgroundColor = team.color;
+                    pawn.title = `${team.name} (${team.laps}바퀴)`;
+                    pawn.textContent = '✈️';
+                    layer.appendChild(pawn);
+                });
+            }
+
+            function renderTeamUI() {
+                const cur = TEAMS[currentTeamIdx];
+                if (!cur) return;
+                turnTeamBadge.style.backgroundColor = cur.color;
+                turnTeamName.textContent = cur.name;
+                lapBadge.textContent = `${cur.laps}바퀴`;
+
+                teamPillsBar.innerHTML = '';
+                TEAMS.forEach((team, idx) => {
+                    const active = idx === currentTeamIdx;
+                    const pill = document.createElement('button');
+                    pill.type = 'button';
+                    pill.className = `btn-3d inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[clamp(9px,1.15vmin,12px)] font-title border transition ${
+                        active ? 'bg-white text-slate-900 border-amber-400 shadow ring-2 ring-amber-300/70' : 'bg-white/70 text-slate-700 border-white/40 hover:bg-white'
+                    }`;
+                    pill.innerHTML = `
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${team.color}"></span>
+                        <span>${team.name}</span>
+                        <span class="text-[0.85em] px-1 rounded bg-amber-100 text-amber-800">${team.laps}바퀴</span>
+                    `;
+                    pill.addEventListener('click', () => {
+                        if (isRolling || isMoving) return;
+                        SFX.click();
+                        currentTeamIdx = idx;
+                        renderTokens();
+                        renderTeamUI();
+                        diceStatus.textContent = `${team.name} 차례예요!`;
+                    });
+                    teamPillsBar.appendChild(pill);
+                });
+            }
+
+            /******************************************************************
+             * 7. 주사위 굴리기 & 말 이동 & 자동 차례 전환
+             ******************************************************************/
+            function advanceToNextTurn() {
+                currentTeamIdx = (currentTeamIdx + 1) % TEAMS.length;
+                renderTokens();
+                renderTeamUI();
+                const nextName = TEAMS[currentTeamIdx].name;
+                diceStatus.textContent = `이제 ${nextName} 차례예요!`;
+                showToast(`이제 ${nextName} 차례예요! 🎲`);
+            }
+
+            function moveActiveTeam(steps) {
+                isMoving = true;
+                const team = TEAMS[currentTeamIdx];
+                let remaining = steps;
+
+                const interval = setInterval(() => {
+                    const prev = team.pos;
+                    team.pos = (team.pos + 1) % TILES.length;
+                    SFX.step();
+
+                    // 출발 칸(0)을 지나거나 도착하면 바퀴 수 증가
+                    if (prev === TILES.length - 1 && team.pos === 0) {
+                        team.laps += 1;
+                        SFX.lap();
+                        launchConfetti();
+                        showToast(`🎉 ${team.name} ${team.laps}바퀴 진입! 새로운 문제가 준비됐어요!`, 3000);
+                    }
+
+                    renderTokens();
+                    renderTeamUI();
+                    remaining -= 1;
+
+                    if (remaining <= 0) {
+                        clearInterval(interval);
+                        isMoving = false;
+                        btnRollDice.disabled = false;
+                        const landedTile = TILES[team.pos];
+                        setTimeout(() => handleLandedTile(landedTile), 220);
+                    }
+                }, 210);
+            }
+
+            function rollDice() {
+                if (isRolling || isMoving) return;
+                if (spaceTravelMode) {
+                    showToast('🚀 먼저 이동할 보드 칸을 클릭해 주세요!');
+                    return;
+                }
+
+                isRolling = true;
+                btnRollDice.disabled = true;
+                SFX.roll();
+                diceStatus.textContent = '주사위가 데굴데굴...';
+
+                diceCube1.classList.add('dice-rolling');
+                if (diceCount === 2) diceCube2.classList.add('dice-rolling');
+
+                setTimeout(() => {
+                    diceCube1.classList.remove('dice-rolling');
+                    diceCube2.classList.remove('dice-rolling');
+
+                    const v1 = Math.floor(Math.random() * 6) + 1;
+                    const v2 = diceCount === 2 ? Math.floor(Math.random() * 6) + 1 : 0;
+                    const total = v1 + v2;
+
+                    diceCube1.style.transform = DICE_ROT[v1];
+                    if (diceCount === 2) diceCube2.style.transform = DICE_ROT[v2];
+
+                    diceStatus.textContent = diceCount === 2
+                        ? `🎲 ${v1} + ${v2} = ${total}칸 이동!`
+                        : `🎲 ${v1}칸 이동!`;
+
+                    isRolling = false;
+                    moveActiveTeam(total);
+                }, 620);
+            }
+
+            function handleLandedTile(tile) {
+                if (tile.type === 'start') {
+                    showToast('🏁 출발 칸에 도착했어요! 다음 팀 차례로 넘어가요!');
+                    advanceToNextTurn();
+                    return;
+                }
+                if (tile.type === 'space') {
+                    spaceTravelMode = true;
+                    boardShell.classList.add('space-target-mode');
+                    diceStatus.textContent = '🚀 보드판에서 가고 싶은 칸을 클릭!';
+                    showToast('🚀 우주여행! 원하는 칸을 클릭하면 바로 이동해요!', 3200);
+                    SFX.key();
+                    return;
+                }
+                openMissionModal(tile.type, tile.title, tile.id, true);
+            }
+
+            function onTileClick(tile) {
+                if (isRolling || isMoving) return;
+                if (spaceTravelMode) {
+                    spaceTravelMode = false;
+                    boardShell.classList.remove('space-target-mode');
+                    const team = TEAMS[currentTeamIdx];
+                    team.pos = tile.id;
+                    SFX.lap();
+                    renderTokens();
+                    renderTeamUI();
+                    diceStatus.textContent = `🚀 ${tile.title} 칸으로 워프!`;
+                    if (tile.type === 'start' || tile.type === 'space') {
+                        advanceToNextTurn();
+                    } else {
+                        openMissionModal(tile.type, tile.title, tile.id, true);
+                    }
+                    return;
+                }
+                SFX.click();
+                if (tile.type === 'start') {
+                    showToast('🏁 출발 칸이에요! 한 바퀴 돌 때마다 새로운 문제가 출제돼요!');
+                } else if (tile.type === 'space') {
+                    spaceTravelMode = true;
+                    boardShell.classList.add('space-target-mode');
+                    diceStatus.textContent = '🚀 보드판에서 가고 싶은 칸을 클릭!';
+                    showToast('🚀 우주여행 모드! 이동할 칸을 클릭해 주세요!');
+                } else {
+                    openMissionModal(tile.type, tile.title, tile.id, false);
+                }
+            }
+
+            /******************************************************************
+             * 8. 미션 모달, 힌트/정답 & 타이머
+             ******************************************************************/
+            function applyPickedMission(result) {
+                const { mission, isFresh, remainingCount, totalCount, isSpecial } = result;
+                activeMissionObj = mission;
+
+                missionUnitTag.textContent = mission.unit || `${settings.grade}학년 · ${CATEGORY_META[activeMissionType]?.label || ''}`;
+                missionContent.textContent = mission.q || '';
+
+                const curTeam = TEAMS[currentTeamIdx];
+                if (!isSpecial) {
+                    freshBadgeRow.classList.remove('hidden');
+                    freshStatusBadge.textContent = isFresh
+                        ? `✨ NEW · ${curTeam.laps}바퀴 새 문제`
+                        : `🔄 새 라운드 · 직전과 다른 문제`;
+                    freshRemainBadge.textContent = `남은 새 문제 ${remainingCount}/${totalCount}`;
+                } else {
+                    freshBadgeRow.classList.add('hidden');
+                }
+
+                const hasHint = Boolean(mission.hint && mission.hint.trim());
+                const hasAnswer = Boolean(mission.answer && mission.answer.trim());
+
+                missionHintBox.classList.add('hidden');
+                missionAnswerBox.classList.add('hidden');
+                btnToggleHint.textContent = '💡 힌트 보기';
+                btnToggleAnswer.textContent = '✅ 정답 보기';
+
+                btnToggleHint.classList.toggle('hidden', !hasHint);
+                btnToggleAnswer.classList.toggle('hidden', !hasAnswer);
+                hintAnswerControls.classList.toggle('hidden', !hasHint && !hasAnswer);
+
+                missionHintText.textContent = hasHint ? mission.hint.trim() : '';
+                missionAnswerText.textContent = hasAnswer ? mission.answer.trim() : '';
+            }
+
+            function formatTime(s) {
+                return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+            }
+
+            function stopTimer() {
+                if (timerId !== null) {
+                    clearInterval(timerId);
+                    timerId = null;
+                }
+                btnTimerToggle.textContent = '시작';
+            }
+
+            function setTimer(s) {
+                stopTimer();
+                timerDuration = s;
+                timerRemain = s;
+                timerDisplay.textContent = formatTime(timerRemain);
+            }
+
+            function openMissionModal(type, tileTitle, tileId = -1, autoAdvance = false) {
+                stopTimer();
+                activeMissionType = type;
+                activeMissionTileId = tileId;
+                shouldAdvanceTurnAfterMission = autoAdvance;
+                const meta = CATEGORY_META[type] || CATEGORY_META.korean;
+                const team = TEAMS[currentTeamIdx];
+
+                if (type === 'key') SFX.key();
+                else SFX.open();
+
+                missionCard.style.borderColor = meta.border;
+                missionHeader.style.backgroundColor = meta.header;
+                missionIcon.textContent = meta.icon;
+                missionCategoryName.textContent = tileTitle || meta.label;
+                missionSubText.textContent = `${team.name} (${team.laps}바퀴)의 도전!`;
+
+                const picked = pickFreshMission(settings.grade, type, tileId);
+                applyPickedMission(picked);
+                setTimer(30);
+                missionModal.classList.remove('hidden');
+            }
+
+            function closeMissionModal() {
+                stopTimer();
+                missionModal.classList.add('hidden');
+                if (shouldAdvanceTurnAfterMission) {
+                    shouldAdvanceTurnAfterMission = false;
+                    advanceToNextTurn();
+                }
+            }
+
+            /******************************************************************
+             * 9. 게임 설정 모달
+             ******************************************************************/
+            function syncGradeButtonsUI() {
+                const selectedGrade = Number(draftSettings.grade);
+                gradeSelector.querySelectorAll('button[data-grade]').forEach(btn => {
+                    const g = Number(btn.getAttribute('data-grade'));
+                    btn.classList.toggle('is-selected', g === selectedGrade);
+                    btn.setAttribute('aria-pressed', g === selectedGrade ? 'true' : 'false');
+                });
+                const bandText = gradeBand(selectedGrade) === 'low' ? '1~2학년 추천 교과' : '3~6학년 추천 교과';
+                gradeHintText.textContent = `현재 선택: ${selectedGrade}학년 (${bandText})`;
+            }
+
+            function syncSubjectButtonsUI() {
+                subjectSelector.innerHTML = '';
+                ALL_SUBJECT_KEYS.forEach(key => {
+                    const meta = CATEGORY_META[key];
+                    const checked = draftSettings.subjects.includes(key);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('data-subject', key);
+                    btn.className = `btn-3d inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-title text-sm border-2 transition ${
+                        checked ? 'text-white shadow ring-2 ring-amber-300/70' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
+                    }`;
+                    if (checked) {
+                        btn.style.backgroundColor = meta.bar;
+                        btn.style.borderColor = meta.header;
+                    }
+                    btn.innerHTML = `<span>${meta.icon}</span><span>${meta.label}</span>`;
+                    subjectSelector.appendChild(btn);
+                });
+            }
+
+            function syncTeamUIInSetup() {
+                teamCountSelector.innerHTML = '';
+                [2, 3, 4].forEach(c => {
+                    const active = Number(draftSettings.teamCount) === c;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('data-team-count', String(c));
+                    btn.className = `btn-3d px-2.5 py-1 rounded-lg font-title text-xs sm:text-sm border ${
+                        active ? 'bg-amber-400 text-slate-900 border-amber-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-amber-300'
+                    }`;
+                    btn.textContent = `${c}팀`;
+                    teamCountSelector.appendChild(btn);
+                });
+
+                teamNameInputs.innerHTML = '';
+                for (let i = 0; i < draftSettings.teamCount; i++) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 focus-within:border-[#124E96]';
+                    const dot = document.createElement('span');
+                    dot.className = 'w-4 h-4 rounded-full shrink-0 border border-white shadow-sm';
+                    dot.style.backgroundColor = TEAM_COLORS[i];
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.maxLength = 10;
+                    input.value = draftSettings.teamNames[i] || '';
+                    input.placeholder = `${i + 1}모둠 (또는 이름)`;
+                    input.className = 'flex-1 text-sm sm:text-base font-medium text-slate-800 focus:outline-none bg-transparent';
+                    input.addEventListener('input', e => {
+                        draftSettings.teamNames[i] = e.target.value;
+                    });
+                    wrap.appendChild(dot);
+                    wrap.appendChild(input);
+                    teamNameInputs.appendChild(wrap);
+                }
+            }
+
+            function openSetupModal(focusGrade = false) {
+                SFX.click();
+                draftSettings = cloneObj(settings);
+                syncGradeButtonsUI();
+                syncSubjectButtonsUI();
+                syncTeamUIInSetup();
+                setupModal.classList.remove('hidden');
+                if (focusGrade && gradeSection) {
+                    gradeSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+
+            gradeSelector.addEventListener('click', e => {
+                const btn = e.target.closest('button[data-grade]');
+                if (!btn) return;
+                const nextGrade = Number(btn.getAttribute('data-grade'));
+                if (!nextGrade || nextGrade < 1 || nextGrade > 6) return;
+                SFX.click();
+                draftSettings.grade = nextGrade;
+                draftSettings.subjects = [...RECOMMENDED_SUBJECTS[gradeBand(nextGrade)]];
+                syncGradeButtonsUI();
+                syncSubjectButtonsUI();
+            });
+
+            subjectSelector.addEventListener('click', e => {
+                const btn = e.target.closest('button[data-subject]');
+                if (!btn) return;
+                const key = btn.getAttribute('data-subject');
+                if (!ALL_SUBJECT_KEYS.includes(key)) return;
+                SFX.click();
+                if (draftSettings.subjects.includes(key)) {
+                    if (draftSettings.subjects.length <= 1) {
+                        showToast('최소 1개 이상의 교과를 선택해 주세요!');
+                        return;
+                    }
+                    draftSettings.subjects = draftSettings.subjects.filter(k => k !== key);
+                } else {
+                    draftSettings.subjects.push(key);
+                }
+                syncSubjectButtonsUI();
+            });
+
+            teamCountSelector.addEventListener('click', e => {
+                const btn = e.target.closest('button[data-team-count]');
+                if (!btn) return;
+                const count = Number(btn.getAttribute('data-team-count'));
+                if (![2, 3, 4].includes(count)) return;
+                SFX.click();
+                draftSettings.teamCount = count;
+                syncTeamUIInSetup();
+            });
+
+            /******************************************************************
+             * 10. 교사용 미션 편집 모달
+             ******************************************************************/
+            function getTeacherCategoriesForGrade(g) {
+                return [...RECOMMENDED_SUBJECTS[gradeBand(g)], 'key'];
+            }
+
+            function renderTeacherModal() {
+                teacherGradeTabs.innerHTML = '';
+                for (let g = 1; g <= 6; g++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn-3d px-2.5 py-1 rounded-lg font-title text-xs sm:text-sm border ${
+                        g === teacherGrade ? 'bg-[#124E96] text-white border-[#0D3A73]' : 'bg-white text-slate-700 border-slate-200'
+                    }`;
+                    btn.textContent = `${g}학년`;
+                    btn.addEventListener('click', () => {
+                        SFX.click();
+                        teacherGrade = g;
+                        const cats = getTeacherCategoriesForGrade(g);
+                        if (!cats.includes(teacherCat)) teacherCat = cats[0];
+                        renderTeacherModal();
+                    });
+                    teacherGradeTabs.appendChild(btn);
+                }
+
+                const cats = getTeacherCategoriesForGrade(teacherGrade);
+                if (!cats.includes(teacherCat)) teacherCat = cats[0];
+                teacherCatTabs.innerHTML = '';
+                cats.forEach(key => {
+                    const meta = CATEGORY_META[key];
+                    const pool = getMissionPool(teacherGrade, key);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn-3d px-3 py-1 rounded-xl font-title text-xs sm:text-sm border ${
+                        key === teacherCat ? 'bg-violet-500 text-white border-violet-600' : 'bg-white text-slate-700 border-slate-200'
+                    }`;
+                    btn.textContent = `${meta.icon} ${meta.label} (${pool.length})`;
+                    btn.addEventListener('click', () => {
+                        SFX.click();
+                        teacherCat = key;
+                        renderTeacherModal();
+                    });
+                    teacherCatTabs.appendChild(btn);
+                });
+
+                teacherBandDesc.textContent = `${teacherGrade}학년 · ${CATEGORY_META[teacherCat].label} 문제 목록 (커스텀 추가 시 브라우저에 자동 저장)`;
+
+                teacherList.innerHTML = '';
+                const customKey = teacherCat === 'key' ? 'key' : `g${teacherGrade}_${teacherCat}`;
+                const customList = Array.isArray(customMissions[customKey]) ? customMissions[customKey] : [];
+                const baseList = teacherCat === 'key'
+                    ? GOLDEN_KEY_CARDS
+                    : ((CURRICULUM_DB[teacherGrade] && CURRICULUM_DB[teacherGrade][teacherCat]) || []);
+
+                const combined = [
+                    ...customList.map((m, idx) => ({ ...m, isCustom: true, customIdx: idx })),
+                    ...baseList.map(m => ({ ...m, isCustom: false }))
+                ];
+
+                combined.forEach((obj, i) => {
+                    const row = document.createElement('div');
+                    row.className = `flex items-start justify-between gap-2 p-2.5 rounded-xl border ${
+                        obj.isCustom ? 'bg-violet-50/70 border-violet-200' : 'bg-white border-slate-200'
+                    }`;
+
+                    const contentWrap = document.createElement('div');
+                    contentWrap.className = 'flex-1 text-sm text-slate-700 space-y-1';
+
+                    const badgeLine = document.createElement('div');
+                    badgeLine.className = 'flex items-center gap-1.5 text-xs';
+                    badgeLine.innerHTML = `
+                        <span class="px-2 py-0.5 rounded-full font-title ${obj.isCustom ? 'bg-violet-500 text-white' : 'bg-slate-100 text-slate-600'}">
+                            ${obj.isCustom ? '커스텀' : '2022 개정'}
+                        </span>
+                        <span class="text-slate-500 font-bold">${obj.unit || ''}</span>
+                    `;
+                    contentWrap.appendChild(badgeLine);
+
+                    const mainText = document.createElement('div');
+                    mainText.className = 'font-medium text-slate-800';
+                    mainText.textContent = `${i + 1}. ${obj.q}`;
+                    contentWrap.appendChild(mainText);
+
+                    if (obj.hint) {
+                        const h = document.createElement('div');
+                        h.className = 'text-xs text-sky-700';
+                        h.textContent = `💡 힌트: ${obj.hint}`;
+                        contentWrap.appendChild(h);
+                    }
+                    if (obj.answer) {
+                        const a = document.createElement('div');
+                        a.className = 'text-xs text-emerald-700 font-medium';
+                        a.textContent = `✅ 정답/예시: ${obj.answer}`;
+                        contentWrap.appendChild(a);
+                    }
+
+                    row.appendChild(contentWrap);
+
+                    if (obj.isCustom) {
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'btn-3d px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-title text-xs shrink-0';
+                        delBtn.textContent = '삭제';
+                        delBtn.addEventListener('click', () => {
+                            SFX.click();
+                            customMissions[customKey].splice(obj.customIdx, 1);
+                            safeSetItem(CUSTOM_MISSIONS_KEY, JSON.stringify(customMissions));
+                            renderTeacherModal();
+                        });
+                        row.appendChild(delBtn);
+                    }
+
+                    teacherList.appendChild(row);
+                });
+            }
+
+            /******************************************************************
+             * 11. 버튼 이벤트 연결
+             ******************************************************************/
+            btnRollDice.addEventListener('click', rollDice);
+            dice1Click.addEventListener('click', rollDice);
+            dice2Click.addEventListener('click', rollDice);
+
+            btnToggleDiceCount.addEventListener('click', () => {
+                SFX.click();
+                diceCount = diceCount === 2 ? 1 : 2;
+                updateDiceVisibility();
+            });
+
+            btnStepBack.addEventListener('click', () => {
+                if (isRolling || isMoving) return;
+                SFX.step();
+                const team = TEAMS[currentTeamIdx];
+                team.pos = (team.pos - 1 + TILES.length) % TILES.length;
+                renderTokens();
+                renderTeamUI();
+            });
+
+            btnStepForward.addEventListener('click', () => {
+                if (isRolling || isMoving) return;
+                SFX.step();
+                const team = TEAMS[currentTeamIdx];
+                const prev = team.pos;
+                team.pos = (team.pos + 1) % TILES.length;
+                if (prev === TILES.length - 1 && team.pos === 0) {
+                    team.laps += 1;
+                    SFX.lap();
+                    launchConfetti();
+                    showToast(`🎉 ${team.name} ${team.laps}바퀴 진입! 새로운 문제가 준비됐어요!`);
+                }
+                renderTokens();
+                renderTeamUI();
+            });
+
+            btnGoldenKeyDeck.addEventListener('click', () => {
+                openMissionModal('key', '황금열쇠', -1, false);
+            });
+
+            btnOpenTutorial.addEventListener('click', () => {
+                SFX.click();
+                tutorialOverlay.classList.remove('hidden');
+            });
+            btnCloseTutorial.addEventListener('click', () => {
+                SFX.click();
+                tutorialOverlay.classList.add('hidden');
+                safeSetItem(TUTORIAL_KEY, '1');
+            });
+
+            btnSoundToggle.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                btnSoundToggle.textContent = soundEnabled ? '🔊 효과음' : '🔇 음소거';
+                if (soundEnabled) SFX.click();
+            });
+
+            btnResetGame.addEventListener('click', () => {
+                SFX.click();
+                spaceTravelMode = false;
+                boardShell.classList.remove('space-target-mode');
+                usedMissionIds.clear();
+                tileLastMissionId = {};
+                TEAMS.forEach(t => { t.pos = 0; t.laps = 1; });
+                currentTeamIdx = 0;
+                renderTokens();
+                renderTeamUI();
+                diceStatus.textContent = '주사위를 굴려 출발해 보세요!';
+                showToast('🔄 새 게임이 시작됐어요! 모든 문제가 새로 초기화됐어요.');
+            });
+
+            // 설정 모달
+            btnGradeBadge.addEventListener('click', () => openSetupModal(true));
+            btnOpenSetup.addEventListener('click', () => openSetupModal(false));
+            btnCloseSetup.addEventListener('click', () => setupModal.classList.add('hidden'));
+            btnCancelSetup.addEventListener('click', () => setupModal.classList.add('hidden'));
+            setupModal.addEventListener('click', e => {
+                if (e.target === setupModal) setupModal.classList.add('hidden');
+            });
+
+            btnApplySetup.addEventListener('click', () => {
+                SFX.lap();
+                settings = {
+                    grade: Number(draftSettings.grade) || 2,
+                    subjects: draftSettings.subjects.length ? [...draftSettings.subjects] : ['korean'],
+                    teamCount: [2, 3, 4].includes(Number(draftSettings.teamCount)) ? Number(draftSettings.teamCount) : 4,
+                    teamNames: DEFAULT_TEAM_NAMES.map((d, i) => {
+                        const val = draftSettings.teamNames[i];
+                        return (typeof val === 'string' && val.trim()) ? val.trim() : d;
+                    })
+                };
+                safeSetItem(SETTINGS_KEY, JSON.stringify(settings));
+                usedMissionIds.clear();
+                tileLastMissionId = {};
+                initTeams();
+                buildTilesFromSettings();
+                updateBoardSubtitle();
+                renderBoard();
+                setupModal.classList.add('hidden');
+                showToast(`${settings.grade}학년 2022 개정 보드판이 적용됐어요! 🎉`);
+            });
+
+            // 미션 모달
+            btnToggleHint.addEventListener('click', () => {
+                SFX.click();
+                const willShow = missionHintBox.classList.contains('hidden');
+                missionHintBox.classList.toggle('hidden', !willShow);
+                btnToggleHint.textContent = willShow ? '💡 힌트 닫기' : '💡 힌트 보기';
+            });
+
+            btnToggleAnswer.addEventListener('click', () => {
+                SFX.open();
+                const willShow = missionAnswerBox.classList.contains('hidden');
+                missionAnswerBox.classList.toggle('hidden', !willShow);
+                btnToggleAnswer.textContent = willShow ? '✅ 정답 닫기' : '✅ 정답 보기';
+            });
+
+            btnCloseMissionX.addEventListener('click', closeMissionModal);
+            btnMissionDone.addEventListener('click', () => {
+                SFX.click();
+                closeMissionModal();
+            });
+            btnMissionRetry.addEventListener('click', () => {
+                SFX.click();
+                const picked = pickFreshMission(settings.grade, activeMissionType, activeMissionTileId);
+                applyPickedMission(picked);
+                setTimer(timerDuration);
+            });
+            missionModal.addEventListener('click', e => {
+                if (e.target === missionModal) closeMissionModal();
+            });
+
+            // 타이머
+            btnTimer30.addEventListener('click', () => { SFX.click(); setTimer(30); });
+            btnTimer60.addEventListener('click', () => { SFX.click(); setTimer(60); });
+            btnTimerReset.addEventListener('click', () => { SFX.click(); setTimer(timerDuration); });
+            btnTimerToggle.addEventListener('click', () => {
+                SFX.click();
+                if (timerId !== null) {
+                    stopTimer();
+                } else {
+                    if (timerRemain <= 0) timerRemain = timerDuration;
+                    btnTimerToggle.textContent = '일시정지';
+                    timerId = setInterval(() => {
+                        timerRemain -= 1;
+                        timerDisplay.textContent = formatTime(timerRemain);
+                        if (timerRemain <= 0) {
+                            stopTimer();
+                            SFX.alarm();
+                            showToast('⏰ 시간이 다 되었어요!');
+                        }
+                    }, 1000);
+                }
+            });
+
+            // 교사용 미션 편집 모달
+            btnOpenTeacher.addEventListener('click', () => {
+                SFX.click();
+                teacherGrade = settings.grade;
+                teacherCat = getTeacherCategoriesForGrade(teacherGrade)[0];
+                renderTeacherModal();
+                teacherModal.classList.remove('hidden');
+            });
+            btnCloseTeacher.addEventListener('click', () => teacherModal.classList.add('hidden'));
+            btnTeacherSaveClose.addEventListener('click', () => teacherModal.classList.add('hidden'));
+            teacherModal.addEventListener('click', e => {
+                if (e.target === teacherModal) teacherModal.classList.add('hidden');
+            });
+
+            btnAddMission.addEventListener('click', () => {
+                const q = newMissionInput.value.trim();
+                if (!q) return;
+                const unit = newMissionUnit.value.trim() || `${teacherGrade}학년 · ${CATEGORY_META[teacherCat].label}(커스텀)`;
+                const hint = newMissionHint.value.trim();
+                const answer = newMissionAnswer.value.trim();
+                const customKey = teacherCat === 'key' ? 'key' : `g${teacherGrade}_${teacherCat}`;
+                if (!Array.isArray(customMissions[customKey])) customMissions[customKey] = [];
+                SFX.open();
+                customMissions[customKey].unshift({
+                    id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    unit,
+                    q,
+                    hint,
+                    answer
+                });
+                safeSetItem(CUSTOM_MISSIONS_KEY, JSON.stringify(customMissions));
+                newMissionUnit.value = '';
+                newMissionInput.value = '';
+                newMissionHint.value = '';
+                newMissionAnswer.value = '';
+                renderTeacherModal();
+                showToast('새 커스텀 미션이 추가됐어요!');
+            });
+            newMissionInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') btnAddMission.click();
+            });
+
+            btnResetMissions.addEventListener('click', () => {
+                SFX.click();
+                customMissions = {};
+                safeSetItem(CUSTOM_MISSIONS_KEY, JSON.stringify(customMissions));
+                renderTeacherModal();
+                showToast('추가한 커스텀 미션을 모두 초기화했어요!');
+            });
+
+            /******************************************************************
+             * 12. 초기 실행
+             ******************************************************************/
+            initTeams();
+            buildTilesFromSettings();
+            updateBoardSubtitle();
+            updateDiceVisibility();
+            renderBoard();
+
+            if (!safeGetItem(TUTORIAL_KEY)) {
+                tutorialOverlay.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
